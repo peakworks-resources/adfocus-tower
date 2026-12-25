@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Adfocus Tower</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/favicon-48.png" sizes="48x48"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#e9eaec" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#141517" media="(prefers-color-scheme:dark)">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Adfocus Tower"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="description" content="Funds, results and creative for every ad account">
+<meta property="og:title" content="Adfocus Tower"><meta property="og:description" content="Funds, results and creative for every ad account"><meta property="og:type" content="website"><meta property="og:url" content="https://peakworks-resources.github.io/adfocus-tower/"><meta property="og:image" content="https://peakworks-resources.github.io/adfocus-tower/icons/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#121315,#eceef0);--soft:light-dark(#5a5e65,#9a9fa7);--line:light-dark(#cbcdd2,#2c2f34);--top:light-dark(#f7f7f8,#1c1e21);--bar:light-dark(#4a4e55,#a9aeb6);--fut:light-dark(#c3c6cb,#3d4147);--hot:light-dark(#ff4f00,#ff5f1a);--hott:light-dark(#b83700,#ff8550)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.m{font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.w{padding-inline:max(16px,2.2vw)}h1,h2,h3,p{margin:0;font-weight:500}.s{color:var(--soft);font-size:13.5px}.h{color:var(--hott)}
+button,.btn{font:inherit;font-size:14px;min-height:36px;padding:6px 13px;border:1px solid var(--line);border-radius:6px;background:var(--top);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+button:hover,.btn:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}.go:hover{opacity:.86}
+:focus-visible{outline:2px solid var(--hot);outline-offset:1px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:100%}
+kbd{font:13px "Geist Mono",ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--soft);background:var(--bg)}
+@media(pointer:coarse){button,.btn{min-height:44px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+claude-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px max(16px,2.2vw);border-bottom:1px solid var(--line)}
+claude-header h1{font-size:15px;font-weight:600;margin-right:4px}#fresh{margin-right:auto}
+#open{min-width:220px;justify-content:space-between;color:var(--soft)}
+@media(max-width:1000px){#open{min-width:0}}
+@media(max-width:640px){#fresh{flex-basis:100%;order:9;margin:0}claude-header h1{margin-right:auto}#open kbd,.lg{display:none}claude-header button{padding-inline:9px}}@media(min-width:641px){.sm{display:none}}@media(pointer:coarse){#ft{display:none!important}}
+</style>
+<claude-header><h1>Adfocus control tower</h1><span id="fresh" class="s" role="status">Reading your sheet</span><button id="open"><span class="lg">Jump to an account</span><span class="sm">Jump</span><kbd>/</kbd></button><button id="refresh">Refresh</button></claude-header>
+
+<style>
+#lead{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px 48px;align-items:start;padding-block:22px 18px}
+#lead h2{font-size:clamp(24px,2.5vw,34px);line-height:1.12;letter-spacing:-.028em;text-wrap:balance}
+#kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 0}#kp.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 0}#kp div{border-left:1px solid var(--line);padding:2px 0 2px 14px}#kp b{display:block;font-size:clamp(20px,2.1vw,27px);line-height:1.2;font-weight:500}#kp .s{line-height:1.35;display:block}
+#sg{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}#sg li{border-bottom:1px solid var(--line)}#sg button{border:0;background:none;padding:5px 0;min-height:32px;width:100%;justify-content:flex-start;text-align:left;white-space:normal;line-height:1.35;gap:10px}#sg button:hover b{text-decoration:underline;text-underline-offset:3px}#sg b{font-weight:500}#sg .s{font-size:14px;color:var(--soft)}
+@media(max-width:860px){#lead{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){#kp{grid-template-columns:repeat(2,minmax(0,1fr))}#kp b{font-size:17px}#kp div{padding-left:9px}}
+#off{padding-block:12vh}#off h2{font-size:26px;margin-bottom:8px}#off p{max-width:60ch;margin-bottom:16px}
+</style>
+<section id="off" class="w"><h2 id="offT">Reading the Fund Runway tab</h2><p id="offS" class="s">This takes a few seconds.</p><button id="demo" hidden>Look around with made-up accounts</button></section>
+<main id="main" hidden>
+<section id="lead" class="w"><div><h2 id="find"></h2><ul id="sg" aria-label="Signals"></ul><button id="td" style="margin-top:10px">Copy today's list</button><span id="tds" class="s" role="status" style="margin-left:10px"></span></div><div id="kp"></div></section>
+
+<style>
+#vw{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-block:0 12px}#vw [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#vs{margin-left:auto}
+#bd{border-block:1px solid var(--line);background:var(--top);container-type:inline-size}
+.g{display:grid;grid-template-columns:172px minmax(0,1fr) 62px 72px 88px 82px 116px 98px;align-items:center;column-gap:14px;padding-inline:max(16px,2.2vw)}
+.g>.n{text-align:right;font-size:13.5px;white-space:nowrap}.g>.as{color:var(--soft);font-size:13px}.g>.as.h{color:var(--hott)}.r{scroll-margin-block:44px 12px}
+#pfr{padding-block:16px 4px;align-items:start}.hs{padding-right:40px}#pf{width:calc(100% + 50px);margin-left:-50px;height:176px;display:block;touch-action:pan-y;cursor:crosshair}
+#rd{grid-column:3/-1;padding-left:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;align-content:start}#rd b{font-size:19px;font-weight:500;display:block;line-height:1.25}#rd .s{display:block;line-height:1.35}
+#hd{border-block:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:3}#hd button{border:0;background:none;padding:0;min-height:34px;font-size:13px;color:var(--soft);justify-content:flex-end;width:100%;white-space:normal;text-align:right;line-height:1.2}#hd>:first-child button{justify-content:flex-start;text-align:left}#hd [aria-pressed=true]{color:var(--ink)}
+.r{border-bottom:1px solid var(--line);min-height:40px;cursor:pointer}.r:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}.r.on{background:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:inset 2px 0 var(--hot)}
+.r .a{border:0;background:none;padding:0;min-height:38px;justify-content:flex-start;font-size:14.5px;font-weight:500;width:100%;gap:9px}.r .a span:last-child{overflow:hidden;text-overflow:ellipsis}
+.k{width:8px;height:8px;border-radius:50%;flex:none;border:1.5px solid var(--soft)}.k.z{background:var(--hot);border-color:var(--hot)}.k.l{border-color:var(--hot)}.k.o{background:var(--soft)}
+.r canvas{width:100%;height:32px;display:block;touch-action:pan-y;cursor:crosshair}
+#flt{display:flex;flex-wrap:wrap;gap:6px;padding-block:12px}#flt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#flt .s{margin-left:auto;align-self:center}
+#bd:not(.v-funds) #pfr{display:none}
+.v-res .g{grid-template-columns:172px 200px minmax(0,1fr) 134px 60px 84px 60px 58px 58px 104px}.v-ads .g{grid-template-columns:minmax(0,1fr) 52px 76px 66px 84px 74px 62px 58px 76px}
+.v-ads{display:flex;flex-direction:column}.v-ads #flt{order:-1}.v-res #flt{padding-block:14px}.wy{font-size:13.5px;color:var(--soft);line-height:1.35;padding-block:6px}.v-ads .r{cursor:default;padding-block:7px}.v-ads .r a{color:inherit;font-weight:500;font-size:14.5px;text-decoration:none}.v-ads .r a:hover{text-decoration:underline;text-underline-offset:3px}.v-ads .wy{padding:1px 0 0}.v-ads .r .act{font:500 13.5px Geist,sans-serif}#none{padding:26px max(16px,2.2vw);max-width:74ch}
+@container(max-width:1060px){.v-res .g{grid-template-columns:150px 130px minmax(0,1fr) 134px 84px 60px 104px}.v-ads .g{grid-template-columns:minmax(0,1fr) 72px 60px 80px 70px 76px}.c7{display:none}}
+@container(max-width:960px){.v-res .g{grid-template-columns:150px minmax(0,1fr) 134px 78px 58px 100px}.v-res .wy{grid-column:1/-1;order:9;padding:0 0 9px 17px}.v-res #hd .wy{display:none}.v-res .r{padding-top:3px}}
+@container(max-width:600px){.wd{display:none}.r .a span:last-child{white-space:normal;overflow:visible;text-align:left;line-height:1.2}.v-res .g{grid-template-columns:minmax(0,1fr) 46px 70px 86px}.v-res :is(.st,.c8){display:none}.v-ads .g{grid-template-columns:minmax(0,1fr) 72px 70px}.v-ads .c8{display:none}}
+@container(max-width:1060px){#rd{grid-template-columns:minmax(0,1fr);gap:7px}#rd b{font-size:16px}.g{grid-template-columns:150px minmax(0,1fr) 58px 74px 98px}.c5,.c6{display:none}.c4{display:none}}
+@container(max-width:600px){.g{grid-template-columns:minmax(0,1fr) 54px 62px 94px;column-gap:8px}.st{grid-column:1/-1;order:9;padding-bottom:7px}#pfr{display:block}#rd{padding:4px 0 12px;grid-template-columns:1fr 1fr;gap:8px 14px}#pf{height:150px;width:100%;margin:0}.hs{display:none}}
+</style>
+<div id="vw" class="w"><div class="row" role="group" aria-label="View"><button data-v="funds" aria-pressed="true">Funds</button><button data-v="res" aria-pressed="false">Results</button><button data-v="ads" aria-pressed="false">Creative</button></div><span id="vs" class="s" role="status"></span><button id="lr">Load results from Meta</button></div>
+<section id="bd" class="v-funds" aria-label="Accounts">
+<div class="g" id="pfr"><div class="hs"><h3 style="font-size:14.5px">All accounts</h3><p class="s" style="font-size:13px;line-height:1.4">Daily spend, then a 30 day forecast. Hatched is spend that cannot run.</p></div><div class="st"><canvas id="pf" role="img" aria-label="Total daily spend for the last weeks and the next 30 days"></canvas></div><div id="rd"></div></div>
+<div class="g" id="hd"></div><div id="rows"></div>
+<div class="w" id="flt"></div></section>
+
+<style>
+#dt{border-bottom:1px solid var(--line);background:var(--bg);padding:18px max(16px,2.2vw) 24px;display:grid;gap:22px 40px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);cursor:auto}
+#dt h3{font-size:14px;margin-bottom:8px;font-weight:600}#cmp{grid-column:1/-1}
+#fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px 16px;margin:0 0 16px}#fx dt{font-size:13px;color:var(--soft);font-family:Geist,sans-serif;letter-spacing:0}#fx dd{margin:0;font-size:15.5px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#amt,#bud{width:112px}.solo>div:first-child{grid-column:1/-1}.pb{display:flex;align-items:center;justify-content:flex-end;gap:10px}.pb i{flex:1;height:6px;background:var(--fut);position:relative;border-radius:3px;overflow:hidden}.pb i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--bar)}.pb.h i::after{background:var(--hot)}#pt{min-width:520px}#rvt{max-width:78ch;white-space:pre-wrap;margin-top:12px;line-height:1.6}#msg{min-height:122px;resize:vertical;line-height:1.5;font-size:15px}#tone{width:auto;flex:1 1 150px;font-size:14px;min-height:36px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:660px;font-size:13.5px}th{font-weight:400;color:var(--soft);font-size:13px}th,td{padding:7px 0 7px 16px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}th:first-child,td:first-child{text-align:left;padding-left:0;width:42%}
+.ph{display:none}@media(max-width:640px){.ph{display:block}#ct{table-layout:fixed;min-width:0}#ct :is(th,td):first-child{width:48%}#ct :is(th,td):is(:nth-child(3),:nth-child(6),:nth-child(7)){display:none}#ct td:first-child{overflow-wrap:anywhere}#ct :is(th,td){white-space:normal;padding-left:8px}#ct :is(th,td):first-child{padding-left:0}}
+@media(max-width:820px){#dt{grid-template-columns:minmax(0,1fr)}}
+#ft{display:flex;flex-wrap:wrap;gap:6px 18px;padding-block:16px 40px}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--top);color:var(--ink);padding:0;width:min(640px,calc(100vw - 24px));margin-top:12vh;box-shadow:0 24px 70px #0006}dialog::backdrop{background:#0007}
+#q{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:15px 16px;outline:0}#ls{max-height:46vh;overflow:auto;padding:6px}#ls button{width:100%;justify-content:space-between;border:0;background:none;min-height:38px;white-space:normal;text-align:left}#ls [aria-selected=true]{background:color-mix(in srgb,var(--ink) 9%,transparent)}#an{padding:14px 16px;white-space:pre-wrap;border-top:1px solid var(--line);max-height:44vh;overflow:auto;line-height:1.6}
+</style>
+<div id="ft" class="w s"><span class="nt"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> views</span><span><kbd>J</kbd> <kbd>K</kbd> move</span><span><kbd>Enter</kbd> open or close</span><span><kbd>C</kbd> copy message</span><span><kbd>/</kbd> commands</span></div>
+</main>
+
+<div id="dt" hidden><div><h3>Funding</h3><dl id="fx" class="m"></dl><div id="tb"><div class="row"><label for="amt" class="s">Top-up RM</label><input id="amt" class="m" type="number" inputmode="numeric" min="0" step="50"><span class="row" id="ps"></span></div><p id="te" class="s" style="margin-top:9px"></p></div><div class="row" id="bb" style="margin-top:14px"><label for="bud" class="s">Monthly budget RM</label><input id="bud" class="m" type="number" inputmode="numeric" min="0" step="50" placeholder="not set"><span id="bs" class="s"></span></div><div class="row" id="tgr" style="margin-top:8px"><label for="tgt" class="s">Target cost per result RM</label><input id="tgt" class="m" type="number" inputmode="decimal" min="0" step="0.5" placeholder="not set" style="width:112px"></div><div class="row" style="margin-top:12px"><button id="ign" hidden>Not my client, hide it</button></div></div>
+<div id="mb"><h3>Message to client</h3><textarea id="msg" aria-label="Message to client"></textarea><div class="row" style="margin-top:8px"><a class="btn go" id="wa" target="_blank" rel="noopener">Open in WhatsApp</a><button id="cp">Copy</button><button id="mk">Mark as on it</button><select id="tone" hidden aria-label="Rewrite style"><option value="softer, this is a good long-term client">Softer</option><option value="firmer, this is the second reminder">Firmer, second reminder</option><option value="shorter, one line only">One line</option><option value="in Malaysian Chinese">Malaysian Chinese</option><option value="in casual Malaysian English">Malaysian English</option><option value="in casual Bahasa Malaysia">Bahasa Malaysia</option></select><button id="rw" hidden>Rewrite</button></div><p id="rs" class="s" role="status" style="margin-top:6px"></p></div>
+<div id="cmp"><div class="row" style="margin-bottom:6px"><h3 style="margin:0 auto 0 0">Campaigns, last 7 days against the 7 before</h3><button id="cu" hidden>Copy client update</button><button id="rv" hidden></button><button id="lm">Reload</button></div><p id="vd" hidden style="max-width:80ch;margin-bottom:6px"></p><p id="cs" class="s" role="status">Spend per campaign from the daily Meta sync.</p><div class="scroll"><table id="ct" hidden><thead><tr><th>Campaign</th><th>Spend</th><th>Results</th><th>Cost per result</th><th>Change</th><th>CTR</th><th>Frequency</th></tr></thead><tbody class="m"></tbody></table></div><div id="pr" hidden><h3 style="margin:20px 0 4px">Cost per result against similar advertisers, last 28 days</h3><div class="scroll"><table id="pt"><thead><tr><th>Ad set</th><th>You</th><th>Middle of the pack</th><th style="width:30%">Better than</th></tr></thead><tbody class="m"></tbody></table></div></div><p id="rvt" role="status"></p></div></div>
+<dialog id="dg" aria-label="Commands"><input id="q" placeholder="Account or command" autocomplete="off" aria-label="Command or question"><div id="ls" role="listbox"></div><div id="an" hidden role="status"></div></dialog>
+
+<script>
+/* Runs the control tower on Apps Script instead of claude.ai. Every read goes through api() with the link key. */
+window.TEAM=(()=>{
+  const KEY='';let session='',gate=null;try{session=localStorage.getItem('tower-session')||''}catch{}
+  const APP="https://script.google.com/macros/s/AKfycbxcnQxNi-DWv9Tog08hqjFp31LLP8MkqGI4sr0ub5amp_3HhmtabLbf9sb_eSKGevL_Ag/exec";
+  const post=async(what,args)=>{const x=await fetch(APP,{method:'POST',body:JSON.stringify({what,args:args||{},session}),redirect:'follow',credentials:'omit'}).catch(()=>{throw new Error('no internet connection')});const j=await x.json();if(!j.ok)throw new Error(j.error);return j.data};
+  const send=(what,args)=>window.google?.script?new Promise((ok,no)=>google.script.run.withSuccessHandler(t=>ok(JSON.parse(t))).withFailureHandler(no).api(KEY,what,args||{},session)):post(what,args);
+  const call=async(what,args)=>{for(;;){if(gate)await gate;const used=session;try{return await send(what,args)}catch(e){if(!/PIN needed/.test(e?.message||e))throw e;if(used===session)await(gate??=ask())}}};
+  /* one screen for every waiting read; nothing about clients is on the page before this passes */
+  const ask=()=>new Promise(done=>{
+    const d=document.createElement('div');d.id='pin';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','pin-t');
+    d.innerHTML='<form><h2 id="pin-t">Enter the team PIN</h2><p id="pin-s" role="status">You stay signed in on this device for 30 days.</p><input id="pin-i" type="password" inputmode="numeric" autocomplete="current-password" aria-label="Team PIN" maxlength="40"><button id="pin-b">Open</button></form>';
+    const st=document.createElement('style');st.textContent='#pin{position:fixed;inset:0;z-index:99;background:var(--bg);color:var(--ink);display:grid;place-items:center;padding:20px}#pin form{width:min(320px,100%);display:grid;gap:12px}#pin h2{font-size:24px;margin:0}#pin p{margin:0;color:var(--soft);font-size:14.5px;min-height:2.8em}#pin input{font-size:22px;letter-spacing:.2em;padding:12px 14px;min-height:50px;width:100%;box-sizing:border-box;background:var(--top);color:var(--ink);border:1px solid var(--soft);border-radius:8px}#pin button{min-height:48px;font-size:16px;justify-content:center;background:var(--ink);color:var(--bg)}';
+    d.append(st);document.body.append(d);const i=d.querySelector('#pin-i'),b=d.querySelector('#pin-b'),p=d.querySelector('#pin-s');i.focus();
+    d.addEventListener('keydown',e=>e.stopPropagation());
+    d.querySelector('form').onsubmit=async e=>{e.preventDefault();if(!i.value||b.disabled)return;b.disabled=true;p.textContent='Checking';
+      try{const r=await send('pin',{pin:i.value});if(r.ok){session=r.session;try{localStorage.setItem('tower-session',session)}catch{}d.remove();gate=null;return done()}
+        p.textContent=r.wait?`Too many wrong tries. Try again in ${r.wait} minutes.`:r.left==null?'Wrong PIN. Try again.':`Wrong PIN. ${r.left} ${r.left===1?'try':'tries'} left.`}catch{p.textContent='Could not check the PIN. Try again.'}
+      b.disabled=false;i.value='';i.focus()}});
+  const subs={asks:null,budgets:null,targets:null},ids={};let busy=0;
+  const notes=async()=>{if(busy||gate)return;const n=await call('notes').catch(()=>null);if(n&&!busy)for(const c in subs)subs[c]?.({docs:n[c].map(v=>({data:()=>v}))})};
+  setInterval(()=>{if(!document.hidden)notes()},60000);
+  const put=async(c,id,v)=>{busy++;try{await call('note',{c,id,v})}finally{busy--}notes()};
+  const use={
+    mcp:{callTool:async(s,t,i)=>({payload:{values:await call('values',{range:i.range})}})},
+    db:{collection:c=>({onSnapshot:f=>{subs[c]=f;if(c==='targets')notes()}}),doc:p=>{const c=p.split('/')[0];return{set:v=>put(c,v.id,v),remove:id=>put(c,id,null)}}},
+    sample:async(p,o)=>{const{text}=await call('think',{prompt:p});o?.onText?.({text});return{text}}};
+  window.claude={use:async n=>use[n]||null};
+  const T={ai:'',campaigns:id=>call('campaigns',{id})};
+  addEventListener('DOMContentLoaded',()=>call('ai').then(({name})=>{if(!name)return;T.ai=name;document.querySelector('#open .lg').textContent='Jump or ask '+name;document.querySelector('#open .sm').textContent='Ask '+name;document.getElementById('q').placeholder='Account, command, or a question for '+name;document.getElementById('rw').hidden=document.getElementById('tone').hidden=false}).catch(()=>{}));
+  return T})();
+</script>
+<script>
+{
+const SHEET='',GS='Google Sheets',MT='Official Meta Ads MCP',AHEAD=30;
+const $=i=>document.getElementById(i),el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e};
+const nf=(n,d=0)=>n.toLocaleString('en-MY',{minimumFractionDigits:d,maximumFractionDigits:d}),RM=(n,d=0)=>'RM'+nf(n,d===2&&n>0&&n<.1?3:d);
+const num=s=>{const m=String(s??'').replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?+m[0]:null};
+const day=s=>{let m=String(s??'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return new Date(+m[3],m[2]-1,+m[1]);m=String(s??'').match(/^(\d{4})-(\d\d)-(\d\d)/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),dm=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}),wd=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,gap=(a,b)=>Math.round((a-b)/864e5);
+const pct=x=>(x>0?'+':x<0?'−':'')+Math.abs(Math.round(x*100))+'%',words=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'],W=n=>words[n]||String(n);
+const cid=Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'[b%56]).join('');
+let S={rows:[],date:null,tax:.08,cover:30,round:50,warn:7,tpl:{},live:{}},sel=null,open=false,tops={},edited={},mcp=null,smp=null,ids=null,metaOk=false,cache={},hk=null,filter='all',sort='urgency';
+let dbx=null,asks={},buds={},tgts={},view='funds',res={},busyR=false;
+let hide=[];try{hide=JSON.parse(localStorage.getItem('tower-hide')||'[]');metaOk=localStorage.getItem('tower-meta')==='1';res=JSON.parse(localStorage.getItem('tower-res')||'{}');view=localStorage.getItem('tower-view')||'funds'}catch{}
+
+/* ---------- sheet ---------- */
+const cells=r=>{let p=r?.payload??r;if(typeof p==='string')try{p=JSON.parse(p)}catch{}return p?.values||p?.content?.values||[]};
+function build(a,log,dash){
+  const c=(r,k)=>a[r]?.[k]??'';
+  S.date=day(c(3,9));S.warn=num(c(3,1))??7;S.cover=num(c(3,3))??30;S.tax=(num(c(3,5))??8)/100;S.round=num(c(4,3))||50;
+  const nice={},floor=num(c(4,5))??1;for(let r=6;r<17;r++)if(c(r,12))nice[c(r,12)]={n:c(r,13)||c(r,12),l:c(r,14)||'EN'};
+  S.tpl={};for(let r=19;r<22;r++)if(c(r,12))S.tpl[c(r,12).replace(/^\S+\s/,'')]={EN:c(r,13),CN:c(r,14)};
+  const hist={};for(const [n,d,s] of log){const k=day(d);if(n&&k)(hist[n]??={})[+k]=num(s)||0}
+  const keep=S.rows.filter(r=>r.un&&!r.nb),have=new Set;S.rows=[];S.odd=[];
+  for(let r=6;r<66;r++){const id=c(r,16),u=num(c(r,23));if(!id||/^#/.test(id))continue;if(have.has(id)){S.odd.push([id,'two ad accounts share this name']);continue}have.add(id);if(/^#/.test(c(r,21)+c(r,26))){S.odd.push([id,'the sheet shows an error for it']);continue}if(u==null||u<floor)continue;const q=num(c(r,26))??9,use=num(c(r,21)),card=use==null,last=day(c(r,22));
+    S.rows.push({id,name:nice[id]?.n||id.replace(/\s*\(.*|\s+ads account$/i,''),lang:nice[id]?.l||'EN',card,code:q,st:c(r,17),nm:/no method/i.test(c(r,21)),bad:q===3,off0:q===0,cap:q===2||q===6||!card&&c(r,20)==='',owed:num(c(r,18))||0,use,u,last,off:last?gap(S.date,last):0,h:hist[id]||{}})}
+  S.rows.push(...keep);
+  /* spent this week but came back without a balance: expired token, lost access or a new name */
+  for(const id in hist){if(have.has(id))continue;const k=Object.keys(hist[id]).map(Number),wk=k.filter(x=>gap(S.date,new Date(x))<7).reduce((t,x)=>t+hist[id][x],0);if(wk<7*floor)continue;const last=new Date(Math.max(...k)),v=k.sort((p,q)=>q-p).slice(0,14).map(x=>hist[id][x]).sort((p,q)=>p-q);S.rows.push({id,name:nice[id]?.n||id,un:true,nb:true,card:false,code:9,use:0,u:v[v.length>>1],last,off:gap(S.date,last),h:hist[id],owed:0,lang:'EN'})}
+  if(!window.TEAM&&!S.rows.some(r=>r.un&&!r.nb))try{for(const u of JSON.parse(localStorage.getItem('tower-un')||'[]')){const last=new Date(u.last);if(!have.has(u.id)&&!hide.includes(u.id)&&gap(S.date,last)<=30)S.rows.push({...u,last,off:Math.max(0,gap(S.date,last))})}}catch{}
+  S.live={};for(const x of dash)if(x[0])S.live[x[0]]=num(x[4])||0}
+const pre=r=>!r.card&&!r.un&&!r.bad&&!r.off0,idle=r=>r.code===7,base=r=>pre(r)?r.use/r.u:Infinity,left=r=>pre(r)?(r.use+(tops[r.id]||0)/(1+S.tax))/r.u:Infinity;
+/* k is days after the last day of spend data. Is this account able to run that day? */
+const halt=r=>r.un&&!!res[r.id]?.stop;
+const runs=(r,k)=>r.bad||r.off0||idle(r)||halt(r)?false:r.un?true:r.card?r.off<=3:k<=left(r)+.05;
+const lost=(r,k)=>r.bad||r.off0||halt(r)||pre(r)&&!idle(r)&&k>left(r)+.05;
+const spend=(r,k)=>r.h[+add(S.date,k)]||0;
+const mid=a=>{a=a.filter(x=>x>1).sort((x,y)=>x-y);return a.length?a[a.length>>1]:0},days=(r,a,b)=>Array.from({length:b-a+1},(_,i)=>spend(r,a+i));
+/* recent is the mean of the last 5 days, norm the median spending day of the 4 weeks before them */
+const recent=r=>days(r,-4,0).reduce((x,y)=>x+y,0)/5,norm=r=>mid(days(r,-32,-5)),shift=r=>{const n=norm(r);return n?recent(r)/n-1:null};
+const since=r=>{const n=norm(r);let k=0;while(k>-32&&spend(r,k)<.6*n)k--;return add(S.date,k+1)};
+/* what one future day costs: prepaid keeps the sheet's usual, others follow the last 5 days */
+const pace=r=>pre(r)||r.bad||r.off0||halt(r)?r.u:recent(r);
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const asked=r=>{const a=asks[r.id];if(!a||pre(r)&&r.use>(+a.use||0)+1)return null;const d=day(a.on);if(!d||gap(today(),d)>45)return null;return{d,n:gap(today(),d),amt:+a.amt||0}};
+const monthEnd=r=>{const end=new Date(S.date.getFullYear(),S.date.getMonth()+1,0),rest=gap(end,S.date);return mtd(r)+(r.bad||r.off0||halt(r)||idle(r)||r.card&&r.off>3?0:Math.min(rest,left(r)))*pace(r)};
+/* the sheet's code decides, so the tab, the alert and this page always agree */
+const rank=r=>halt(r)?0:r.un?4:r.code<4?(r.code===1||r.code===2?0:1):r.code===7&&r.off>30?5:r.code<8?2:r.code===8?3:r.off>3?5:3;
+const why=r=>halt(r)?'account spending limit reached, not in your sheet':r.nb?'no balance data':r.un?'not in your sheet':[({CLOSED:'account closed','IN REVIEW':'in review by Meta'})[r.st]||'disabled by Meta','out of credit','spending limit reached','payment failed','payment due','low balance','close to its spending limit','has funds, not delivering','funded'][r.code]??(r.nm?'payment method not visible':'pays by card');
+const ask=r=>r.bad?r.owed:pre(r)&&!r.cap?Math.max(0,Math.ceil((S.cover*r.u-r.use)*(1+S.tax)/S.round)*S.round):0;
+const health=r=>halt(r)?'Critical':r.nb?'No data':r.un?'Not in sheet':rank(r)<2?'Critical':rank(r)===2?'Warning':rank(r)===3?'Healthy':'Inactive';
+const mtd=r=>{let t=0;for(let d=new Date(S.date.getFullYear(),S.date.getMonth(),1);d<=S.date;d=add(d,1))t+=r.h[+d]||0;return t};
+const cut=r=>halt(r)?r.last:r.un||idle(r)||r.card&&!r.bad&&!r.off0?null:rank(r)<2&&!tops[r.id]?r.last:add(S.date,Math.floor(left(r)));
+
+const WHY={needs_reauth:'Reconnect Google Sheets in claude.ai Settings, under Connectors.',server_not_connected:'Add Google Sheets in claude.ai Settings, under Connectors.',selection_required:'You have more than one Google Sheets connector. Pick one when Claude asks, then press Refresh.',approval_required:'This page needs your approval to read the sheet. Press Refresh and allow it.',consent_required:'This page needs your approval to read the sheet. Press Refresh and allow it.',not_in_manifest:'Google Sheets is turned off for this page.',blocked_by_policy:'Reading sheets is not available for this account.',response_too_large:'The sheet sent back too much data at once.'};
+function stop(m){$('fresh').textContent=m;if(!S.rows.length){$('off').hidden=false;$('main').hidden=true;$('offT').textContent='No numbers yet';$('offS').textContent=m;$('demo').hidden=false}}
+async function load(force){
+  $('refresh').disabled=true;$('fresh').textContent='Reading your sheet';
+  try{mcp??=await claude.use('mcp');if(!mcp)throw{code:'none'};
+    const once=range=>mcp.callTool(GS,'get_values',{spreadsheetId:SHEET,range},{cache:force?{refresh:true}:{staleTime:3e5}}).then(cells);
+    const get=range=>once(range).catch(async e=>{if(!e?.retryable)throw e;await new Promise(f=>setTimeout(f,Math.min(6e4,e.retryAfterMs||1500+Math.random()*1500)));return once(range)});
+    const a=await get("'Fund Runway'!A1:AA66"),[log,dash,tr]=await Promise.all([get("'Fund Runway'!AC7:AE1200"),get("'Ads Dashboard'!A10:E31").catch(()=>[]),once("'Tower Results'!A2:D60").catch(()=>[])]);
+    build(a,log,dash);fromSheet(tr);if(!S.date||!S.rows.length)throw{code:'empty'};if(force)cache={};show();
+    $('fresh').textContent=`Spend to ${dm(S.date)}, read ${new Date().toLocaleTimeString('en-MY',{hour:'numeric',minute:'2-digit'})}`
+  }catch(e){stop(e?.code==='empty'?'The Fund Runway tab came back empty. Check that it still exists.':e?.code==='none'?'Open this page in Claude while signed in, so it can read your sheet.':WHY[e?.code]||`Google Sheets did not answer${e?.code?` (${e.code}${e.message?': '+String(e.message).slice(0,140):''})`:e?.message?` (${e.message})`:''}. Press Refresh to try again.`)}
+  $('refresh').disabled=false;if(S.rows.length&&metaOk&&!window.TEAM&&stale())results()}
+
+/* ---------- what the board remembers: who was asked, monthly budgets ---------- */
+const slug=id=>id.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'account';
+async function memory(){dbx=await claude.use('db').catch(()=>null);if(!dbx)return;const on=(c,set)=>dbx.collection(c).onSnapshot(s=>{const o={};for(const d of s.docs){const v=d.data();if(typeof v?.id==='string')o[v.id]=v}set(o);again()},()=>{});on('asks',o=>asks=o);on('budgets',o=>buds=o);on('targets',o=>tgts=o)}
+async function save(c,id,v){const o=c==='asks'?asks:c==='targets'?tgts:buds,was=o[id];if(v)o[id]={id,...v};else delete o[id];again();if(!dbx)return false;try{const d=dbx.doc(c+'/'+slug(id));await(v?d.set({id,...v}):d.remove(id));return true}catch{if(was)o[id]=was;else delete o[id];again();return false}}
+function again(){if(!S.date||$('main').hidden)return;const f=document.activeElement,a=f?.selectionStart,b=f?.selectionEnd,typing=f&&$('dt').contains(f);lead();filters();table();paint();if(open&&cur()&&!typing)detail();else if(open&&cur())facts(cur());if(typing&&f.isConnected){f.focus({preventScroll:true});try{if(a!=null)f.setSelectionRange(a,b)}catch{}}}
+
+/* ---------- board ---------- */
+const COL=[['','urgency','Account'],['st','',''],['n','days','Days left'],['n c4','cut','Runs out'],['n','yday','Last day'],['n c5','pace','5 days vs 4 weeks'],['n c6','mtd','This month'],['n','ask','Health']];
+const SORT={urgency:(a,b)=>rank(a)-rank(b)||b.u-a.u,days:(a,b)=>left(a)-left(b),cut:(a,b)=>(cut(a)||9e15)-(cut(b)||9e15),yday:(a,b)=>spend(b,0)-spend(a,0),pace:(a,b)=>(shift(a)??9)-(shift(b)??9),mtd:(a,b)=>mtd(b)-mtd(a),ask:(a,b)=>rank(a)-rank(b)||left(a)-left(b)};
+const FL={all:['All',()=>true],need:['At risk',r=>rank(r)<3],pre:['Prepaid',r=>pre(r)&&!r.cap],card:['Card',r=>r.card&&!r.nm],ask:['Waiting for credit',r=>!!asked(r)],un:['Not in sheet',r=>r.un]};
+const seen=()=>S.rows.filter(FL[filter][1]).sort(SORT[sort]);
+function show(){$('off').hidden=true;$('main').hidden=false;views();if(['un','ask'].includes(filter)&&!S.rows.some(FL[filter][1]))filter='all';lead();head();table();filters();paint()}
+function signals(){
+  const o=[],mo=S.date.toLocaleDateString('en-GB',{month:'long'});
+  for(const r of S.rows){const a=asked(r),sh=shift(r),q=rank(r),b=+buds[r.id]?.v||0;
+    if(a&&a.n>=1&&q<3)o.push([r,1e6+a.n,'',`top-up was started ${a.n===1?'yesterday':a.n+' days ago'} and the credit is not in yet`]);
+    if(halt(r))o.push([r,3e6,'',`hit its account spending limit, ads stopped, last spend ${dm(r.last)}. It is not in your sheet`]);
+    else if(r.nb)o.push([r,2e6,'',`spent ${RM(days(r,-6,0).reduce((x,y)=>x+y,0))} this week but has no balance data, so its funds are not being watched`]);
+    else if(r.un)o.push([r,r.u*30,'',`spends about ${RM(r.u)} a day but is not in your sheet, so nothing warns you when it stops`]);
+    else if(r.code===0)o.push([r,2e6,'',`is ${why(r)==='account closed'?'closed':why(r)}, last spend ${dm(r.last)}`]);
+    else if(r.code===2)o.push([r,1.5e6,'',`hit its account spending limit on ${dm(r.last)}`]);
+    else if(r.code===4)o.push([r,1.5e6,'','has a payment due, so pay before Meta stops it']);
+    else if(idle(r)&&r.off<=30)o.push([r,1.2e6,'',`has ${RM(r.use)} available but has not delivered since ${dm(r.last)}`]);
+    else if(sh!=null&&sh<=-.4&&q>=2&&r.off<=1&&spend(r,0)<.6*norm(r))o.push([r,(norm(r)-recent(r))*30,'',`fell to ${RM(recent(r))} a day from ${RM(norm(r))}, since ${dm(since(r))}`]);
+    else if(r.card&&r.off>3&&r.off<=30)o.push([r,norm(r)*10,'',`has not spent since ${dm(r.last)}`]);
+    if(b&&mtd(r)>b)o.push([r,(mtd(r)-b)*20,'',`is ${RM(mtd(r)-b)} over its ${RM(b)} budget for ${mo}`]);else if(b&&monthEnd(r)>b*1.05)o.push([r,(monthEnd(r)-b)*10,'',`is heading for ${RM(monthEnd(r))} against a ${RM(b)} budget for ${mo}`])}
+  for(const r of S.rows){const v=verdict(r),R=res[r.id];if(!R)continue;if(v?.hot)o.push([r,v.t==='No results'?1.4e6:3e5+R.m.s,'',v.say,'res']);
+    if(R.ended&&rank(r)<4)o.push([r,1.2e6,'',`ad sets have reached their end date${rank(r)<2?', so a top-up alone will not restart them':', so extend them'}`,'res']);
+    const j=R.ads.filter(isOn).map(a=>[a,judge(a,R,r)]),f=j.filter(x=>x[1].a==='Refresh'),k=j.filter(x=>x[1].a==='Cut'),b=R.bad||[];
+    if(b.length)o.push([r,1.1e6,'',`has ${b.length===1?'an ad':b.length+' ads'} blocked: ${b[0].why}`,'ads']);
+    if(f.length)o.push([r,2e5+f[0][0].now.s,'',f.length===1?`needs new creative for "${tidy(f[0][0].n)}"`:`needs new creative for ${f.length} ads`,'ads']);
+    if(k.length)o.push([r,1e5+k[0][0].now.s,'',k.length===1?`has an ad to cut, "${tidy(k[0][0].n)}" at ${RM(cpr(k[0][0].now)||k[0][0].now.s,2)}${k[0][0].now.n?' each':' with no results'}`:`has ${k.length} ads to cut`,'ads'])}
+  return o.sort((x,y)=>y[1]-x[1])}
+function lead(){
+  const sg=signals().slice(0,Object.keys(res).length?6:4);$('sg').hidden=!sg.length;$('sg').replaceChildren(...sg.map(([r,,,t,to])=>{const b=el('button','',el('span','',el('b','',r.name),el('span','s',' '+t)));b.onclick=()=>{if(to==='ads'){af=r.name;return go('ads')}if(to!==(view==='res'?'res':undefined))go(to||'funds');if(view==='funds'&&!FL[filter][1](r)){filter='all';filters();table();paint()}pick(r.id,true)};return el('li','',b)}));
+  const N=t=>S.rows.filter(r=>health(r)===t).length,z=S.rows.filter(r=>rank(r)<2),nx=S.rows.filter(r=>pre(r)&&!idle(r)&&base(r)>=1).sort((a,b)=>base(a)-base(b))[0],lossy=z.reduce((t,r)=>t+r.u,0),late=gap(today(),S.date)-1;
+  let tot=0,av=0;for(const r of S.rows)if(!r.un){tot+=spend(r,0);for(let k=1;k<8;k++)av+=spend(r,-k)/7}
+  $('find').textContent=(late>=2?`Spend data is ${late} days late, so check the daily sync first. `:'')+(z.length?`${W(z.length)} ${z.every(r=>r.code===1&&!r.un)?(z.length===1?'account is':'accounts are')+' out of credit':(z.length===1?'account has':'accounts have')+' stopped'}.`:'Every account can run.')+(S.odd?.length?` Check ${S.odd.map(([a,t])=>a+', '+t).join('; ')}.`:'')+(nx&&base(nx)<=AHEAD?` ${nx.name} is next, on ${dm(add(S.date,Math.floor(base(nx))))}.`:'');
+  const k=[[`${z.length} critical`,`${N('Warning')} warning, ${N('Healthy')} healthy, ${N('Inactive')} inactive`,z.length],[RM(lossy)+'/day','cannot run right now',lossy],[RM(tot),`spent on ${dm(S.date)}, ${pct(av?tot/av-1:0)} against the 7 days before`]];
+  let ln=0,lw=0;for(const r of S.rows){const R=res[r.id];if(R&&LEAD.has(R.m.k)){const o=gap(S.date,day(R.to));R.D.forEach(([,n],i)=>{const a=13-i+o;if(a<7)ln+=n;else if(a<14)lw+=n})}}if(ln||lw)k.push([nf(ln),`leads and enquiries in the last 7 days, ${pct(lw?ln/lw-1:0)} against the 7 before`]);
+  $('kp').className=k.length>3?'four':'';$('kp').replaceChildren(...k.map(([a,b,h])=>el('div','',el('b','m'+(h?' h':''),a),el('span','s',b))))}
+function head(){if(view!=='funds')return headV();$('hd').replaceChildren(...COL.map(([c,k,t])=>{const d=el('div',c);if(!k)return d;const b=el('button','',t);b.setAttribute('aria-pressed',sort===k);b.onclick=()=>{sort=k;head();table();paint()};d.append(b);return d}))}
+function filters(){if(view!=='funds')return filtersV();$('flt').replaceChildren(...Object.entries(FL).filter(([k,[,f]])=>!['un','ask'].includes(k)||k===filter||S.rows.some(f)).map(([k,[t,f]])=>{const b=el('button','',t+' ',el('span','m',String(S.rows.filter(f).length)));b.setAttribute('aria-pressed',filter===k);b.onclick=()=>{filter=k;filters();table();paint()};return b}),...(window.TEAM?[]:[(()=>{const b=el('button','','Find accounts missing from the sheet');b.id='scan';b.onclick=scan;return b})()]),...(Object.keys(tops).length?[(()=>{const b=el('button','','Clear planned top-ups');b.onclick=()=>{tops={};edited={};show();if(open&&cur())detail()};return b})()]:[]))}
+let strips=[];
+function table(){if(view!=='funds')return tableV();
+  const rs=seen();$('dt').hidden=true;document.body.append($('dt'));strips=[];
+  $('rows').replaceChildren(...rs.map(r=>{
+    const q=rank(r),dot=el('span','k '+(q<2?'z':q===2?'l':q===5?'':'o')),a=el('button','a',dot,el('span','',r.name)),c=el('canvas'),g=el('div','g r',el('div','',a),el('div','st',c));
+    a.setAttribute('aria-expanded',open&&sel===r.id);const L=left(r),y=spend(r,0),v=(cls,t,h)=>g.append(el('div','m n '+cls+(h?' h':''),t));
+    const B=base(r),fd=x=>x>=60?'60+':x<.05?'0':nf(x,x<10?1:0);v('',idle(r)?'idle':L===Infinity?(r.off0||halt(r)?'off':r.bad?'unpaid':r.un?'':r.nm?'':'card'):tops[r.id]?`${nf(B)}→${L>=60?'60+':nf(L)}`:fd(L),!tops[r.id]&&!idle(r)&&L<=S.warn||r.bad||r.off0||halt(r));const d=cut(r);v('c4',d?dm(d):'',L<1);
+    const yc=el('div','m n yc',RM(y));g.append(yc);const sh=shift(r),bu=+buds[r.id]?.v||0,as=asked(r);v('c5',sh==null?'new':pct(sh),sh<=-.4&&r.off<=14);v('c6',RM(mtd(r))+(bu?'/'+nf(bu):''),bu&&monthEnd(r)>bu*1.05);v(as||rank(r)>3?'as':'',as?'on it '+dm(as.d):health(r),!as&&rank(r)<2);
+    g.dataset.id=r.id;g.onclick=e=>{if(e.target.closest('canvas')&&e.pointerType==='touch')return;pick(r.id,sel===r.id?!open:true)};strips.push({r,c,yc});return g}));
+  if(sel&&!rs.some(r=>r.id===sel)){sel=null;open=false}mark()}
+function mark(){if(view==='ads'){$('dt').hidden=true;return}for(const g of $('rows').children){if(g===$('dt'))continue;const on=g.dataset.id===sel;g.classList.toggle('on',on);g.querySelector('.a').setAttribute('aria-expanded',on&&open);if(on&&open){g.after($('dt'));$('dt').hidden=false}}if(!open||!sel){$('dt').hidden=true}}
+const cur=()=>S.rows.find(r=>r.id===sel);
+function pick(id,o=open){sel=id;open=o;mark();if(open)detail();[...$('rows').children].find(g=>g.dataset?.id===id)?.scrollIntoView({block:'nearest'})}
+
+/* ---------- detail ---------- */
+function text(r){
+  if(!r.bad){const cn=r.lang==='CN',d=r.code===1?r.last:add(S.date,Math.floor(base(r))),w=d?dm(d):'';return r.code===1
+    ?(cn?`老板，${r.name} 广告户口没钱了，${w} 开始广告就停了。可以帮忙 top up 吗？进了我会 check 广告全部开回。谢谢`:`Hi boss, ${r.name} ads acc fund finish already, ads stopped since ${w}. Can help top up ah? Once in I check all ads back on for u. Tq`)
+    :(cn?`老板，${r.name} 广告户口剩大概 RM${nf(r.use||0)}，差不多跑到 ${w} 就停了。可以先帮忙 top up 吗？谢谢`:`Hi boss, ${r.name} ads acc left abt RM${nf(r.use||0)} only, can run until ${w} like that. Can help top up before that so ads won't stop? Tq`)}
+  const top=tops[r.id]||ask(r),k=r.bad?'Payment unsettled':r.code===1?'No funds':'Top up soon',tp=S.tpl[k]?.[r.lang]||S.tpl[k]?.EN||'',when=r.bad||r.code===1?r.last:add(S.date,Math.floor(base(r)));
+  const v={name:r.name,date:when?dm(when):'',topup:nf(top,top%1?2:0),tax:Math.round(S.tax*100)+'%',cover:tops[r.id]?Math.max(1,Math.floor(left(r))):S.cover,left:nf(r.use||0)};return tp.replace(/\{(\w+)\}/g,(m,x)=>v[x]??m)}
+function setMsg(m){$('msg').value=m;$('wa').href='https://wa.me/?text='+encodeURIComponent(m)}
+function facts(r){
+  const m=mtd(r),n=norm(r),f=[['Status',why(r)[0].toUpperCase()+why(r).slice(1)],['Last 5 days, a day',RM(recent(r),2)]];if(n)f.push(['4 weeks before, a day',RM(n,2)]);
+  if(pre(r))f.push([r.cap?'Left before the limit':'Usable before tax',RM(r.use,2)],['Days left',nf(base(r),1)]);if(r.bad)f.push(['Unpaid',RM(r.owed,2)]);f.push(['Last spend',r.last?dm(r.last):'']);
+  if(rank(r)===0&&r.off)f.push(['Spend missed',RM(r.off*r.u)]);f.push([S.date.toLocaleDateString('en-GB',{month:'long'})+' so far',RM(m)],['Month end, est.',RM(monthEnd(r))]);
+  $('fx').replaceChildren(...f.map(([a,b])=>el('div','',el('dt','',a),el('dd','',b))));
+  const t=tops[r.id]||0;$('te').textContent=t?`${RM(t)} buys ${RM(t/(1+S.tax))} of ads after ${Math.round(S.tax*100)}% tax and runs to ${dm(add(S.date,Math.floor(left(r))))}.`:`About ${RM(ask(r))} runs ${S.cover} days. Try an amount to see the forecast move.`;money2(r)}
+function money2(r){const b=+buds[r.id]?.v||0,e=monthEnd(r);$('bs').textContent=!b?'':mtd(r)>b?`${RM(mtd(r)-b)} over already`:e>b*1.05?`on pace for ${RM(e)}, ${pct(e/b-1)}`:`on pace for ${RM(e)}`;$('bs').classList.toggle('h',!!b&&e>b*1.05);
+  const a=asked(r);$('mk').textContent=a?`On it since ${dm(a.d)}, undo`:'Mark as on it'}
+$('bud').onchange=async()=>{const v=+$('bud').value||0,id=sel;const ok=await save('budgets',id,v?{v}:null);if(!ok)$('bs').textContent='Kept for this visit only, saving is not available'};
+$('tgt').onchange=async()=>{const v=+$('tgt').value||0;await save('targets',sel,v?{v}:null);if(cur())result(cur())};
+$('td').onclick=()=>copy(todo(),$('tds'));
+$('cu').onclick=()=>copy(update(cur()),$('rvt'),'Copied: '+update(cur()));
+$('mk').onclick=async()=>{const r=cur(),a=asked(r);const ok=await save('asks',r.id,a?null:{amt:tops[r.id]||ask(r),use:r.use||0,on:iso(today())});$('rs').textContent=a?'Cleared.':ok?'Noted. The board follows this up until the credit lands.':'Kept for this visit only, saving is not available.'};
+$('wa').onclick=()=>{if(!asked(cur()))$('rs').textContent='Sent it? Press Mark as on it, so the board follows it up.'};
+const forDays=(r,n)=>Math.max(0,Math.ceil((n*r.u-r.use)*(1+S.tax)/S.round)*S.round);
+function detail(){
+  const r=cur();if(!r)return;$('tb').hidden=true;$('ign').hidden=!r.un||r.nb;$('mb').hidden=!(r.code===1||r.code===5||r.code===8||r.bad)||r.cap;$('dt').classList.toggle('solo',$('mb').hidden);$('rs').textContent='';$('bud').value=buds[r.id]?.v||'';$('tgt').value=tgts[r.id]?.v||'';result(r);facts(r);
+  if(pre(r)&&!r.cap){$('amt').value=tops[r.id]||'';$('amt').placeholder=ask(r);$('ps').replaceChildren(...[7,14,30,60].map(n=>{const b=el('button','m',n+'d');b.title=`Cover ${n} days`;b.onclick=()=>plan(forDays(r,n));return b}),(()=>{const b=el('button','','Clear');b.onclick=()=>plan(0);return b})())}
+  if(!$('mb').hidden)setMsg(edited[r.id]??text(r));camps(r)}
+function plan(v){const r=cur();if(!r||!pre(r)||r.cap)return;if(v>0)tops[r.id]=v;else delete tops[r.id];delete edited[r.id];if(+$('amt').value!==v)$('amt').value=v||'';setMsg(text(r));facts(r);const f=document.activeElement;lead();filters();table();paint();f?.isConnected&&f.focus({preventScroll:true})}
+$('amt').oninput=()=>plan(+$('amt').value||0);
+$('msg').oninput=()=>{edited[sel]=$('msg').value;setMsg($('msg').value)};
+const copy=async(t,o,ok='Copied.')=>{try{await navigator.clipboard.writeText(t);o.textContent=ok}catch{const x=el('textarea');x.value=t;($('dg').open?$('dg'):document.body).append(x);x.select();let y=false;try{y=document.execCommand('copy')}catch{}x.remove();if(y)return o.textContent=ok;o.textContent='The browser blocked copying. Select the text and copy it.'}};
+$('cp').onclick=()=>copy($('msg').value,$('rs'));
+$('ign').onclick=()=>{hide.push(sel);try{localStorage.setItem('tower-hide',JSON.stringify(hide))}catch{}S.rows=S.rows.filter(r=>r.id!==sel);sel=null;open=false;show()};
+
+/* ---------- Meta, read only ---------- */
+const meta=async(tool,args)=>{mcp??=await claude.use('mcp');if(!mcp)throw{code:'none'};const r=await mcp.callTool(MT,tool,{...args,client_conversation_id:cid,scheduled_task_run:false});let p=r.payload;if(typeof p==='string')try{p=JSON.parse(p)}catch{}if(r.isError||p?.error_category||p?.error_message)throw{code:'tool_error'};return p||{}};
+const list=p=>{let x=p.ad_entities;if(typeof x==='string')try{x=JSON.parse(x)}catch{x=[]}return Array.isArray(x)?x:[]};
+const key=s=>s.trim().toLowerCase(),money=x=>num(x?.value??x);
+const mErr=e=>e?.code==='none'?'Open this page in Claude to read Meta.':['needs_reauth','server_not_connected'].includes(e?.code)?'Reconnect the Meta Ads connector in claude.ai Settings, then try again.':['approval_required','consent_required','not_in_manifest'].includes(e?.code)?'Allow the Meta Ads connector for this page, then try again.':'Meta did not answer. Try again in a moment.';
+const accts=async()=>ids??=(await meta('ads_get_ad_accounts',{limit:100})).ad_accounts||[];
+$('lm').onclick=()=>{delete cache[sel];pull(cur())};
+function camps(r){$('ct').hidden=true;$('rv').hidden=$('pr').hidden=true;$('rvt').textContent='';$('lm').textContent='Reload';$('lm').disabled=false;$('cs').textContent='Spend per campaign from the daily Meta sync.';if(window.TEAM)return cache[r.id]?drawTeam(r):pull(r);if(cache[r.id])draw7(r);else if(metaOk)pull(r)}
+function drawTeam(r){const c=cache[r.id];$('lm').disabled=false;$('lm').textContent='Reload';$('ct').hidden=!c.rows.length;$('cs').textContent=c.rows.length?`${c.on} ${c.on===1?'ad is':'ads are'} on and spent in the last 7 days.`:'No campaign spent in the last 14 days.';
+  $('ct').tHead.rows[0].replaceChildren(...['Campaign','Last 7 days','7 before','Change'].map(t=>el('th','',t)));
+  $('ct').tBodies[0].replaceChildren(...c.rows.map(x=>{const nm=el('td','',el('span','',x.name),document.createElement('br'),el('span','s',(x.on?'On':'Off')+(x.last?`, last spend ${dm(new Date(x.last))}`:'')));nm.style.fontFamily='Geist,sans-serif';const d=x.was?x.now/x.was-1:null;return el('tr','',nm,el('td','',RM(x.now)),el('td','',RM(x.was)),el('td',d!=null&&d<=-.4?'h':'',d==null?'new':pct(d)))}))}
+/* the benchmark arrives as text: one heading per ad set, then a table whose CPR row holds value, percentile and cohort curve */
+const peers=p=>{const t=typeof p==='string'?p:p?.result;if(typeof t!=='string')return[];return t.split(/^## Ad set /m).slice(1).map(x=>{const n=x.match(/^\S+\s+\S+\s+(.+?)(?:\s+\(campaign \d+\))?\s*$/m),c=x.match(/^\|\s*CPR\s*\|([^|]*)\|([^|]*)\|[^|]*\|([^|]*)\|/m),m=c?.[3].match(/p50=([\d.]+)/);return c&&n?{n:n[1],v:num(c[1]),p:num(c[2]),m:m?+m[1]:null}:null}).filter(x=>x&&x.v!=null&&x.p!=null)};
+async function pull(r){
+  if(window.TEAM){$('lm').disabled=true;$('cs').textContent='Reading campaigns';try{cache[r.id]={team:1,...await TEAM.campaigns(r.id)}}catch(e){if(sel===r.id){$('cs').textContent='Campaigns did not load. '+(e.message||'Try again.');$('lm').disabled=false}return}if(sel===r.id&&open)drawTeam(r);return}
+  $('lm').disabled=true;$('cs').textContent='Reading Meta';
+  try{const a=(await accts()).find(x=>key(x.ad_account_name)===key(r.id));
+    if(!a)cache[r.id]={no:'Meta does not list this account for your login.'};else if(!a.is_ads_mcp_enabled||!a.is_queryable)cache[r.id]={no:'Meta is not readable here, so check it in Ads Manager.'};
+    else{const q={ad_account_id:a.ad_account_id,include_additional_context:false},since=iso(add(S.date,-13)),mid=iso(add(S.date,-6));
+      const [c,ads,pe]=await Promise.all([meta('ads_get_ad_entities',{...q,level:'campaign',fields:['id','name','effective_status','amount_spent','results','cost_per_result','ctr','frequency'],time_range:JSON.stringify({since,until:iso(S.date)}),time_increment:'7',filtering:[{field:'amount_spent',operator:'GREATER_THAN',value:['0']}],reporting_purpose:['metric_lookup']}),meta('ads_get_ad_entities',{...q,level:'ad',fields:['id','effective_status','amount_spent'],time_range:JSON.stringify({since:mid,until:iso(S.date)}),filtering:[{field:'effective_status',operator:'IN',value:['ACTIVE']},{field:'amount_spent',operator:'GREATER_THAN',value:['0']}],reporting_purpose:['metric_lookup']}).catch(()=>null),meta('ads_insights_performance_vs_peers',{ad_account_id:a.ad_account_id}).catch(()=>null)]);
+      const by={};for(const x of list(c)){const e=by[x.id]??={name:x.name,st:x.effective_status};e[x.date_start>=mid?'now':'was']={s:money(x.amount_spent)||0,n:num(x.results?.values?.[0]?.value),c:money(x.cost_per_result),t:x.cost_per_result?.conversion_type||'',ctr:num(x.ctr),f:num(x.frequency)}}
+      cache[r.id]={rows:Object.values(by).filter(x=>x.now).sort((x,y)=>y.now.s-x.now.s),was:Object.values(by).filter(x=>!x.now).length,on:ads?list(ads).length:null,peers:peers(pe)}}
+    metaOk=true;try{localStorage.setItem('tower-meta','1')}catch{}
+  }catch(e){if(sel===r.id){$('cs').textContent=mErr(e);$('lm').disabled=false}return}
+  if(sel===r.id&&open)draw7(r)}
+function draw7(r){
+  const c=cache[r.id],b=$('ct').tBodies[0];$('lm').disabled=false;$('lm').textContent='Reload';$('ct').hidden=$('rv').hidden=!c.rows?.length;if(c.no){$('cs').textContent=c.no;return}
+  $('cs').textContent=(c.on!=null?`${c.on} ${c.on===1?'ad is':'ads are'} on and spent in the last 7 days. `:'')+(c.rows.length?'':'No campaign spent in the last 7 days.');
+  $('pr').hidden=!c.peers?.length;$('pt').tBodies[0].replaceChildren(...(c.peers||[]).map(x=>{const nm=el('td','',x.n),w=el('div','pb'+(x.p<40?' h':''),el('i'),el('span','',Math.round(x.p)+'%'));nm.style.fontFamily='Geist,sans-serif';w.style.setProperty('--p',Math.max(2,Math.min(100,x.p))+'%');return el('tr','',nm,el('td','',RM(x.v,2)),el('td','',x.m==null?'':RM(x.m,2)),el('td','',w))}));
+  b.replaceChildren(...c.rows.map(({name,st,now:n,was:w})=>{const d=n.c&&w?.c&&w.t===n.t?n.c/w.c-1:null,nm=el('td','',el('span','',name),document.createElement('br'),el('span','s',[st==='ACTIVE'?'On':st==='PAUSED'?'Paused':(st||'').toLowerCase().replace(/_/g,' '),n.t].filter(Boolean).join(', ')),el('span','s ph',n.n==null?'':`${nf(n.n)} results, CTR ${n.ctr==null?'none':nf(n.ctr,2)+'%'}`));nm.style.fontFamily='Geist,sans-serif';
+    const ch=el('td',d>=.2?'h':'',d==null?(w?'':'new'):pct(d));return el('tr','',nm,el('td','',RM(n.s)),el('td','',n.n==null?'none':nf(n.n)),el('td','',n.c?RM(n.c,2):''),ch,el('td','',n.ctr==null?'':nf(n.ctr,2)+'%'),el('td','',n.f==null?'':nf(n.f,2)))}))}
+$('rv').onclick=async()=>{const r=cur(),b=$('rv'),c=cache[r.id],say=t=>{if(sel===r.id)$('rvt').textContent=t};b.disabled=true;say('Claude is reading the campaigns');
+  const li=c.rows.map(x=>`"${x.name}" status ${x.st}, result type ${x.now.t||'none'}: last 7 days RM${nf(x.now.s,2)}, ${x.now.n??0} results, RM${x.now.c??'-'} each, CTR ${x.now.ctr}%, frequency ${x.now.f}. 7 days before: ${x.was?`RM${nf(x.was.s,2)}, ${x.was.n??0} results, RM${x.was.c??'-'} each, CTR ${x.was.ctr}%`:'did not run'}`).join('\n')+(c.peers?.length?'\nAgainst similar advertisers on cost per result: '+c.peers.map(x=>`"${x.n}" RM${x.v}, better than ${Math.round(x.p)}% of peers`).join('; '):'');
+  await think(`You are a senior Meta media buyer reviewing one Malaysian account for the agency owner. Use only the data. House rules: judge on cost per result, never on CPC alone; compare only campaigns with the same result type; proven ads get about 80% of budget and new creative about 20%; under 10 results is too little to judge. Give at most three moves, most valuable first, each one plain sentence with the campaign and the number behind it. If a paused campaign was beating a running one, say so. Finish with one sentence on what you cannot tell from this data. Under 120 words, no markdown, no headings.\n\nAccount ${r.name}, ${why(r)}${pre(r)?`, ${nf(base(r),1)} days left`:''}. Last 5 days RM${nf(recent(r))} a day, RM${nf(norm(r))} in the 4 weeks before.\n${li}`,say,say);b.disabled=false};
+async function findMissing(say){
+    const have=new Set([...S.rows.filter(r=>!r.un).map(r=>key(r.id)),...Object.keys(S.live).map(key)]),todo=(await accts()).filter(a=>a.is_queryable&&a.is_ads_mcp_enabled&&a.currency==='MYR'&&!have.has(key(a.ad_account_name))&&!hide.includes(a.ad_account_name.trim()));S.rows=S.rows.filter(r=>!r.un||r.nb);let n=0,done=0,bad=0;
+    for(let i=0;i<todo.length;i+=4)await Promise.all(todo.slice(i,i+4).map(async a=>{try{
+      const h={};let last=null,wk=0;for(const x of list(await meta('ads_get_ad_entities',{ad_account_id:a.ad_account_id,level:'ad_account',fields:['id','amount_spent'],time_range:JSON.stringify({since:iso(add(S.date,-44)),until:iso(S.date)}),time_increment:'1',include_additional_context:false,reporting_purpose:['metric_lookup']}))){const d=day(x.date_start),v=money(x.amount_spent)||0;if(d&&v){h[+d]=v;if(!last||d>last)last=d;if(gap(S.date,d)<7)wk+=v}}
+      if(wk){n++;const v=Object.keys(h).sort((p,q)=>q-p).slice(0,14).map(k=>h[k]).sort((p,q)=>p-q),id=a.ad_account_name.trim();S.rows.push({id,name:id,un:true,code:9,card:false,use:0,u:v[v.length>>1],last,off:gap(S.date,last),h,owed:0,lang:'EN'})}}catch{bad++}say(`Checked ${++done} of ${todo.length} other Meta accounts`)}));
+  try{localStorage.setItem('tower-un',JSON.stringify(S.rows.filter(r=>r.un&&!r.nb).map(r=>({...r,last:+r.last}))))}catch{}
+  return[n,bad]}
+async function scan(){
+  const f=$('fresh'),b=$('scan');if(b)b.disabled=true;f.textContent='Reading your Meta accounts';
+  try{const[n,bad]=await findMissing(t=>f.textContent=t);
+    metaOk=true;filter=n?'un':filter;show();f.textContent=n?`${n} ${n===1?'account is':'accounts are'} spending on Meta without being in your sheet`:bad?'Nothing new found':'Every account that spent this week is in your sheet';if(bad)f.textContent+=`. ${bad} could not be read`
+  }catch(e){f.textContent=mErr(e);if(b)b.disabled=false}}
+
+/* ---------- results and creative, straight from Meta ---------- */
+const LEAD=new Set(['leads','enquiries','sales']);
+const kind=t=>/messag|conversation/i.test(t)?'enquiries':/lead/i.test(t)?'leads':/purchase|sale/i.test(t)?'sales':/profile.visit/i.test(t)?'profile visits':/page.visit/i.test(t)?'page visits':/interaction|engagement/i.test(t)?'interactions':/recall/i.test(t)?'recalls':/like|follow/i.test(t)?'followers':/thruplay|view/i.test(t)?'views':'results';
+const one=k=>k==='enquiries'?'enquiry':k.replace(/s$/,''),an=k=>(/^[aeiou]/.test(k)?'an ':'a ')+one(k),tidy=n=>n.replace(/^\[(engagement|leads?( gen)?|traffic|awareness|reach|sales|conversion)\]\s*/i,'')||n,cpr=x=>x&&x.n?x.s/x.n:null;
+const typeOf=x=>x.cost_per_result?.conversion_type||String(x.cost_per_result?.value??'').match(/\((.+)\)$/)?.[1]||'';
+const got=x=>num(x.results?.values?.[0]?.value)||0;
+/* how sure is it that n results for this spend is really better or worse than the cost it is held against? base is how many results that cost rests on */
+const odds=(n,s,cost,base)=>{const e=s/cost;return(n-e)/Math.sqrt(e+e*e/Math.max(1,base))};
+const isOn=a=>a.st==='ACTIVE'&&a.now.s>0&&!/completed/.test(a.sub);
+function digest(id,end,ads,daily,bad){
+  const by={},mid=iso(add(end,-6)),K={};
+  for(const x of ads){const a=by[x.id]??={id:x.id,n:x.name,st:x.effective_status,sub:(x.delivery?.substatuses||[]).join(' '),cr:String(x.created_time||'').slice(0,10),k:kind(typeOf(x)),now:{s:0,n:0,i:0,f:0,c:0},was:{s:0,n:0,i:0,f:0,c:0}};
+    const w=x.date_start>=mid?'now':'was',s=money(x.amount_spent)||0,n=got(x);a[w]={s,n,i:num(x.impressions)||0,f:num(x.frequency)||0,c:num(x.ctr)||0};const g=K[a.k]??={k:a.k,s:0,n:0,ws:0,wn:0,i:0,cl:0};if(w==='now'){g.s+=s;g.n+=n;g.i+=a.now.i;g.cl+=a.now.i*a.now.c/100}else{g.ws+=s;g.wn+=n}}
+  const all=Object.values(K),pool=all.filter(g=>LEAD.has(g.k)&&g.s+g.ws>5),m=(pool.length?pool:all).sort((a,b)=>b.s+b.ws-a.s-a.ws)[0];if(!m)return null;
+  const D=Array.from({length:14},()=>[0,0]);for(const x of daily){if(kind(typeOf(x))!==m.k)continue;const i=13-gap(end,day(x.date_start));if(D[i]){D[i][0]+=money(x.amount_spent)||0;D[i][1]+=got(x)}}
+  const A=Object.values(by),on=A.filter(isOn),lim=/account_spend_limit_reached/;let fq=0,fs=0;for(const a of A)if(a.k===m.k&&a.now.s){fq+=a.now.f*a.now.s;fs+=a.now.s}
+  const act=A.filter(a=>a.st==='ACTIVE'),also=all.filter(g=>g!==m&&LEAD.has(g.k)&&g.n).map(g=>({k:g.k,n:g.n,s:g.s}));
+  return{id,to:iso(end),at:Date.now(),also,ended:act.length>0&&act.every(a=>/completed/.test(a.sub)),m:{...m,f:fs?fq/fs:0,c:m.i?m.cl/m.i*100:0},D,ads:A.map(a=>a),stop:on.length>0&&on.every(a=>lim.test(a.sub)),bad:bad.filter(x=>gap(today(),day(x.updated_time)||new Date(0))<=30).map(x=>{const u=(x.delivery?.substatuses||[]).join(' ');return{id:x.id,n:x.name,why:x.why||(/not_approved/.test(u)||x.effective_status==='DISAPPROVED'?'rejected by Meta':/regional|regulation/.test(u)?'stopped by a regional ad rule':/billing/i.test(u+x.effective_status)?'waiting for billing':'Meta reports a delivery problem')}})}}
+/* the sheet's script reads the same numbers from Meta every morning, for the team page and for accounts Claude cannot open */
+function fromSheet(rows){for(const[id,,at,j]of rows){if(!id||!j)continue;let o;try{o=JSON.parse(j)}catch{continue}if(res[id]&&res[id].src!=='sheet'&&res[id].to>=o.to)continue;
+  const end=day(o.to);if(!end)continue;const cost=t=>({conversion_type:t}),val=n=>({values:[{value:n}]}),d0={now:iso(add(end,-6)),was:iso(add(end,-13))};
+  const R=digest(id,end,o.ads.flatMap(a=>['was','now'].filter(w=>a[w]).map(w=>({id:a.id,name:a.n,effective_status:a.st,delivery:{substatuses:a.end?['ad_set_completed']:[]},created_time:a.cr,date_start:d0[w],amount_spent:a[w][0],results:val(a[w][1]),impressions:a[w][2],frequency:a[w][3],ctr:a[w][4],cost_per_result:cost(a.t)}))),
+    o.days.map(([d,t,s,n])=>({date_start:d,amount_spent:s,results:val(n),cost_per_result:cost(t)})),(o.bad||[]).map(b=>({id:b.id,name:b.n,effective_status:b.st,updated_time:b.up,delivery:{substatuses:[]}})));
+  if(R){R.src='sheet';R.act=o.act;R.at=+new Date(at)||Date.now();res[id]=R}}}
+/* one client: the last 7 days against the 7 before */
+function verdict(r){
+  const R=res[r.id];if(!R)return null;const m=R.m,w=one(m.k),c=cpr(m),b=m.wn?m.ws/m.wn:null,T=+tgts[r.id]?.v||0,lead=LEAD.has(m.k);let dry=0,ds=0;for(let i=13;i>=0;i--){const[s,n]=R.D[i];if(n)break;if(s>=2){dry++;ds+=s}}
+  const now=m.n?`${nf(m.n)} ${m.n===1?w:m.k} at ${RM(c,2)}`:`${RM(m.s)} spent, no ${m.k}`,was=m.wn?`${nf(m.wn)} at ${RM(b,2)}`:m.ws>1?`none for ${RM(m.ws)}`:'nothing',few=m.n+m.wn<20?'. Small numbers, so check again in a few days':'',say=t=>`${t}: ${now}, the 7 days before ${was}`;
+  if(m.s<1)return{t:'No spend',q:6,say:'no spend in this window'};
+  if(gap(S.date,day(R.to))>7)return{t:'Stopped',q:6,d:b&&c?c/b-1:null,say:`stopped on ${dm(day(R.to))}. Its last 7 days: ${now}, the 7 days before ${was}`};
+  if(lead&&dry>=3)return{t:'No results',hot:1,q:0,say:`has had no ${m.k} for ${dry} days while spending ${RM(ds)}`,num:`No ${m.k} for ${dry} days while spending ${RM(ds)}`};
+  const z=b?odds(m.n,m.s,b,m.wn):0,d=b&&c?c/b-1:null,up=b&&(z<=-1.28&&(d==null||d>=.2)||d>=.5&&m.n>=5),dn=b&&z>=1.28&&d<=-.17;
+  if(T&&(c?c>T*1.1&&m.n>=5:m.s>T*2.5))return{t:'Over target',hot:1,q:1,d,say:say(`is over its ${RM(T,2)} target`)};
+  if(up)return{t:'Cost up',hot:1,q:1,d,say:say(`cost per ${w} is up`+(d!=null?` ${pct(d).slice(1)}`:''))+few};
+  if(T&&c&&c<=T*1.1)return{t:'On target',q:4,d,say:say(`is on its ${RM(T,2)} target`)};
+  if(dn)return{t:'Improving',q:3,d,say:say(`cost per ${w} is down ${pct(d).slice(1)}`)+few};
+  if(!b&&m.ws<5)return{t:'New',q:2,d,say:say('is new')};
+  if(b&&d>=.3)return{t:'Watch',q:2,d,say:say(`cost per ${w} is up ${pct(d).slice(1)}, with too few results to be sure`)};
+  if(m.n+m.wn<12||Math.min(m.n,m.wn)<5)return{t:'Low volume',q:2,d,say:say('has too few results to judge')};
+  return{t:'Stable',q:4,d,say:say('is stable')}}
+/* one ad: held against the other ads in the account that buy the same kind of result, or the client's target */
+function bench(a,R,r){const T=+tgts[r.id]?.v||0;if(T&&a.k===R.m.k)return{c:T,n:1e6,by:'your target'};for(const on of[1,0]){let s=0,n=0;for(const o of R.ads)if(o.id!==a.id&&o.k===a.k&&(!on||isOn(o))){s+=o.now.s;n+=o.now.n}if(n>=8)return{c:s/n,n,by:on?'for the other running ads':'for the other ads this week'}}let ws=0,wn=0;for(const o of R.ads)if(o.k===a.k){ws+=o.was.s;wn+=o.was.n}return wn>=8?{c:ws/wn,n:wn,by:'the week before'}:null}
+function judge(a,R,r){
+  const N=a.now,W=a.was,c=cpr(N),B=bench(a,R,r),end=day(R.to),age=day(a.cr)?gap(end,day(a.cr))+1:99,ct=W.c?N.c/W.c-1:null,x=B&&c?c/B.c:null,out=(t,q,y)=>({a:t,q,why:y,age,x,ct}),moved=`frequency ${nf(N.f,1)}${W.f?' from '+nf(W.f,1):''}, CTR ${nf(N.c,2)}%${W.c?' from '+nf(W.c,2)+'%':''}`,each=c?`${RM(c,2)} each`:`${RM(N.s)} with no ${a.k}`;
+  if(/fatigue/.test(a.sub))return out('Refresh',2,`Meta marks it as fatigued: ${moved}`);
+  if(N.i>=1000&&(N.f>=3.5||W.i>=1000&&N.f>=2&&N.f>=W.f*1.15&&ct<=-.2))return out('Refresh',2,`Early fatigue: ${moved}`);
+  if(age<3)return out('Testing',6,`Day ${age} of the test, decide from day 3 to 5`);
+  if(N.s<5&&R.ads.some(o=>o.id!==a.id&&isOn(o)&&o.now.s>=20))return out('Starved',4,`Only ${RM(N.s,2)} in 7 days, Meta gives the budget to other ads`);
+  if(!LEAD.has(a.k))return out('Keep',7,`${each.replace('each',an(a.k))}${B?`, against ${RM(B.c,2)} ${B.by}`:''}`);
+  if(B){const z=odds(N.n,N.s,B.c,B.n),v=`${each}, against ${RM(B.c,2)} ${B.by==='your target'?'as your target':B.by}`;if(z<=-1.28&&(!c||x>=1.4))return out('Cut',1,v);if(z>=1.28&&N.n>=10&&x<=.8)return out('Scale',3,v);if(N.n<10)return out('Watch',5,`${v}. Only ${N.n} ${N.n===1?one(a.k):a.k}, too few to judge`);return out('Keep',7,v)}
+  return N.n<10?out('Watch',5,`${each}. Too few ${a.k} to judge`):out('Keep',7,`${each}, no other ad to compare with`)}
+const story=r=>{const R=res[r.id],v=verdict(r);return R?`results ${R.to}: ${v.t}, ${v.say}${R.ended?', its ad sets have reached their end date':''}; ads: `+R.ads.filter(isOn).map(a=>[a,judge(a,R,r)]).sort((x,y)=>x[1].q-y[1].q).slice(0,8).map(([a,j])=>`"${tidy(a.n)}" ${j.a} (${j.why})`).join(', ')+(R.bad.length?`; blocked ads: ${R.bad.map(b=>`"${b.n}" ${b.why}`).join(', ')}`:''):''};
+/* ---------- reading ---------- */
+const stale=()=>{const w=S.rows.filter(r=>r.off<=30&&!no[r.id]);return w.some(r=>!res[r.id]||res[r.id].src==='sheet'||res[r.id].to<iso(r.last<S.date?r.last:S.date)||Date.now()-res[r.id].at>432e5)};
+let no={},af='all',rs1='sev',as1='act';try{no=JSON.parse(localStorage.getItem('tower-no')||'{}')}catch{}
+const retry=async f=>{try{return await f()}catch(e){if(!e?.retryable)throw e;await new Promise(g=>setTimeout(g,Math.min(3e4,e.retryAfterMs||2500)));return f()}};
+async function results(force){
+  if(busyR||!S.rows.length||window.TEAM)return;busyR=true;const b=$('lr'),say=t=>$('vs').textContent=t;b.disabled=true;say('Reading your Meta accounts');if(view!=='funds')table();
+  try{const A=await accts();if(force||!localStorage.getItem('tower-un'))await findMissing(say);
+    const fl=['id','name','effective_status','delivery','created_time','amount_spent','impressions','results','cost_per_result','frequency','ctr'],T=S.rows.filter(r=>r.off<=30&&(force||!res[r.id]||stale()));no={};let done=0,fail=0;
+    const work=T.slice(),run=async()=>{for(let r;r=work.shift();){const a=A.find(x=>key(x.ad_account_name)===key(r.id));
+      if(!a||!a.is_ads_mcp_enabled||!a.is_queryable){no[r.id]=a?'Meta has not opened this account to Claude yet':'Meta does not list this account for your login';if(res[r.id]?.src!=='sheet')delete res[r.id];done++;continue}
+      const end=r.last<S.date?r.last:S.date,q={ad_account_id:a.ad_account_id,include_additional_context:false,limit:500},tr=JSON.stringify({since:iso(add(end,-13)),until:iso(end)}),sp=[{field:'amount_spent',operator:'GREATER_THAN',value:['0']}];
+      try{const[x,y,z]=await Promise.all([retry(()=>meta('ads_get_ad_entities',{...q,level:'ad',fields:fl,time_range:tr,time_increment:'7',filtering:sp,reporting_purpose:['metric_lookup']})),retry(()=>meta('ads_get_ad_entities',{...q,level:'adset',fields:['id','name','amount_spent','results','cost_per_result'],time_range:tr,time_increment:'1',filtering:sp,reporting_purpose:['metric_lookup']})),meta('ads_get_ad_entities',{...q,limit:50,level:'ad',fields:['id','name','effective_status','delivery','updated_time'],filtering:[{field:'effective_status',operator:'IN',value:['DISAPPROVED','WITH_ISSUES','PENDING_BILLING_INFO']}],reporting_purpose:['entity_lookup']}).catch(()=>null)]);
+        const R=digest(r.id,end,list(x),list(y),z?list(z):[]);if(R){R.act=a.ad_account_id;res[r.id]=R}else{delete res[r.id];no[r.id]='No spend in the last 14 days'}}catch{fail++;if(!res[r.id])no[r.id]='Meta did not answer, load again'}
+      done++;say(`Read ${done} of ${T.length} accounts`);again()}};
+    await Promise.all([run(),run(),run()]);metaOk=true;for(const id in res)if(!S.rows.some(r=>r.id===id))delete res[id];
+    try{localStorage.setItem('tower-meta','1');localStorage.setItem('tower-res',JSON.stringify(res));localStorage.setItem('tower-no',JSON.stringify(no))}catch{}
+    busyR=false;show();if(fail)say(`${fail} ${fail===1?'account':'accounts'} did not answer, load again`)}catch(e){say(mErr(e))}busyR=false;b.disabled=false;b.textContent='Reload results'}
+/* ---------- the two views ---------- */
+function views(){if(window.TEAM)$('lr').hidden=true;$('bd').className='v-'+view;for(const b of $('vw').querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===view);const R=Object.values(res);if(!busyR){$('lr').textContent=R.some(x=>x.src!=='sheet')?'Reload results':R.length?'Read live from Meta':'Load results from Meta';$('vs').textContent=R.length?`Results read ${new Date(Math.max(...R.map(x=>x.at))).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true})}`:''}}
+function go(v){if(view!==v){view=v;try{localStorage.setItem('tower-view',v)}catch{}if(v==='ads'){open=false}hk=null}views();head();filters();table();paint()}
+for(const b of $('vw').querySelectorAll('[data-v]'))b.onclick=()=>{if(b.dataset.v==='ads')af='all';go(b.dataset.v)};$('lr').onclick=()=>results(true);
+const RC=[['','sev','Account'],['st','','Results a day, 2 weeks'],['wy c0','','What changed'],['n','n','Results'],['n c7','dn','Change'],['n','c','Cost each'],['n c8','dc','Change'],['n c7','ctr','CTR'],['n c7','f','Freq.'],['n','sev','Status']],
+  AC=[['','name','Ad'],['n c7','age','Day'],['n c8','s','Spend, 7d'],['n c8','n','Results'],['n','c','Cost each'],['n c8','x','Against'],['n c7','ctr','CTR'],['n c7','f','Freq.'],['n','act','Action']];
+function headV(){const C=view==='res'?RC:AC,cur=view==='res'?rs1:as1;$('hd').replaceChildren(...C.map(([c,k,t])=>{const d=el('div',c);if(!k){d.append(el('span','s',t));d.firstChild.style.fontSize='13px';return d}const b=el('button','',t);b.setAttribute('aria-pressed',cur===k);b.onclick=()=>{if(view==='res')rs1=k;else as1=k;head();table();paint()};d.append(b);return d}))}
+const rel=(a,b)=>b?a/b-1:null;
+const seenR=()=>{const g={sev:r=>verdict(r)?.q??9,n:r=>-(res[r.id]?.m.n??-1),dn:r=>rel(res[r.id]?.m.n,res[r.id]?.m.wn)??9,c:r=>-(cpr(res[r.id]?.m)??-1),dc:r=>-(verdict(r)?.d??-9),ctr:r=>res[r.id]?.m.c??99,f:r=>-(res[r.id]?.m.f??-1)}[rs1];return S.rows.filter(r=>res[r.id]||no[r.id]&&r.off<=30).sort((a,b)=>g(a)-g(b)||(res[b.id]?.m.s||0)-(res[a.id]?.m.s||0))};
+const allAds=()=>S.rows.flatMap(r=>{const R=res[r.id];return R?[...R.ads.filter(isOn).map(a=>({r,R,a,j:judge(a,R,r)})),...R.bad.map(b=>({r,R,a:{id:b.id,n:b.n,k:R.m.k,now:{s:0,n:0,c:0,f:0},was:{}},j:{a:'Blocked',q:0,why:b.why[0].toUpperCase()+b.why.slice(1),age:null}}))]:[]});
+function filtersV(){
+  if(view==='res'){const N={};for(const r of S.rows){const v=verdict(r);if(v)N[v.t]=(N[v.t]||0)+1}$('flt').replaceChildren(el('span','s',Object.entries(N).map(([k,n])=>`${n} ${k.toLowerCase()}`).join(', ')),el('span','s','Each account counts its main result only'));$('flt').firstChild.style.margin=0;return}
+  const A=allAds(),C=['Blocked','Cut','Refresh','Scale','Starved','Watch','Testing','Keep'].filter(k=>A.some(x=>x.j.a===k)),O=[...new Set(A.map(x=>x.r.name))];if(af!=='all'&&!C.includes(af)&&!O.includes(af))af='all';
+  const b=(k,t,n)=>{const e=el('button','',t+' ',el('span','m',String(n)));e.setAttribute('aria-pressed',af===k);e.onclick=()=>{af=k;filters();table()};return e};
+  $('flt').replaceChildren(...(A.length?[b('all','All ads',A.length),...C.map(k=>b(k,k,A.filter(x=>x.j.a===k).length)),...(O.includes(af)?[b(af,af,A.filter(x=>x.r.name===af).length)]:[])]:[]))}
+function tableV(){
+  $('dt').hidden=true;document.body.append($('dt'));strips=[];
+  if(!Object.keys(res).length&&!Object.keys(no).length){$('rows').replaceChildren(el('p','w s',''));const n=$('rows').firstChild;n.id='none';n.textContent=busyR?'Reading leads, cost and creative for each account. This takes about a minute the first time.':window.TEAM?'No results in the sheet yet. They are read every morning at about 4am.':'Nothing loaded yet. Press Load results from Meta. It reads leads, cost and creative for every account that spent in the last 30 days, and changes nothing in Meta.';return}
+  if(view==='res'){$('rows').replaceChildren(...seenR().map(r=>{
+      const R=res[r.id],v=verdict(r),g=el('div','g r'),a=el('button','a',el('span','k '+(v?.hot?'z':v?.t==='Improving'||v?.t==='On target'?'o':'')),el('span','',r.name)),c=el('canvas'),put=(cl,t,h)=>g.append(el('div','m n '+cl+(h?' h':''),t));a.setAttribute('aria-expanded',open&&sel===r.id);g.append(el('div','',a),el('div','st',c));
+      if(!R){g.append(el('div','wy',no[r.id]));for(const k of['','c7','','c8','c7','c7'])put(k,'');put('as','No data')}
+      else{const m=R.m,dn=rel(m.n,m.wn),J=R.ads.filter(isOn).map(a=>judge(a,R,r).a),cnt=(k,t)=>{const n=J.filter(x=>x===k).length;return n?`${n} ${n===1?'ad':'ads'} ${t}`:''},T=+tgts[r.id]?.v||0,line=[v.num||(m.wn?`Was ${nf(m.wn)} at ${RM(m.ws/m.wn,2)}`:m.ws>1?`Was none for ${RM(m.ws)}`:'No spend the week before'),(R.also||[]).map(g=>`also ${nf(g.n)} ${g.n===1?one(g.k):g.k} at ${RM(g.s/g.n,2)}`).join(', '),T?`target ${RM(T,2)}`:'',cnt('Refresh','to refresh'),cnt('Cut','to cut'),cnt('Scale','to scale')].filter(Boolean).join(', ')+'.'+(rank(r)<2?` Stopped since ${dm(r.last)}, counted to that day.`:gap(S.date,day(R.to))>1?` Last spend ${dm(day(R.to))}, counted to that day.`:'')+(R.ended?' Its ad sets have reached their end date, so extend them to run again.':'');g.append(el('div','wy',line));g.append(el('div','m n',m.n<1e4?nf(m.n):nf(m.n/1e3,1)+'k',el('span','wd',' '+(/visit/.test(m.k)?'visits':m.n===1?one(m.k):m.k))));put('c7',dn==null?'new':m.wn<5?`from ${m.wn}`:pct(dn));put('',cpr(m)?RM(cpr(m),2):'none');put('c8',v.d==null?'':pct(v.d),v.d>=.2&&v.hot);put('c7',nf(m.c,2)+'%');put('c7',nf(m.f,1));put('as',v.t,v.hot);strips.push({f:()=>dayBars(c,R)})}
+      g.dataset.id=r.id;g.onclick=()=>pick(r.id,sel===r.id?!open:true);return g}));if(sel&&!seenR().some(r=>r.id===sel)){sel=null;open=false}mark();return}
+  const g0={act:x=>x.j.q,name:x=>0,age:x=>x.j.age??-1,s:x=>-x.a.now.s,n:x=>-x.a.now.n,c:x=>-(cpr(x.a.now)??-1),x:x=>-(x.j.x??-1),ctr:x=>x.a.now.c,f:x=>-x.a.now.f}[as1],A=allAds().filter(x=>af==='all'||x.j.a===af||x.r.name===af).sort((p,q)=>as1==='name'?tidy(p.a.n).localeCompare(tidy(q.a.n)):g0(p)-g0(q)||q.a.now.s-p.a.now.s);
+  $('rows').replaceChildren(...A.map(({r,R,a,j})=>{const l=el('a','',tidy(a.n));l.href=`https://adsmanager.facebook.com/adsmanager/manage/ads?act=${encodeURIComponent(R.act||'')}&selected_ad_ids=${encodeURIComponent(a.id)}`;l.target='_blank';l.rel='noopener';l.title='Open in Ads Manager';
+    const g=el('div','g r',el('div','',l,el('div','wy',`${r.name}. ${j.why}`))),N=a.now,put=(cl,t,h)=>g.append(el('div','m n '+cl+(h?' h':''),t)),x=j.a==='Blocked';put('c7',j.age==null?'':j.age<100?String(j.age):Math.round(j.age/30)+' mo');put('c8',x?'':RM(N.s,N.s<5?2:0));put('c8',x?'':nf(N.n));put('',x?'':cpr(N)?RM(cpr(N),2):'none');put('c8',j.x==null?'':pct(j.x-1),j.x>=1.4&&j.q<3);put('c7',x?'':nf(N.c,2)+'%',j.ct<=-.2);put('c7',x?'':nf(N.f,1),N.f>=2.5);put('act',j.a,j.q<3);return g}))}
+function dayBars(c,R){const o=ctx(c);if(!o)return;const{g,w,h}=o,W=Math.min(w,240),b=W/14,mx=Math.max(1,...R.D.map(x=>x[1]));R.D.forEach(([s,n],i)=>{const x=i*b+(i>6?3:0),y=n/mx*(h-6);g.fillStyle=n?(i>6?P.bar:P.fut):s>=2?P.hot:P.line;g.fillRect(x,h-2-Math.max(n?2:s>=2?3:1,y),Math.max(1,b-2.5),Math.max(n?2:s>=2?3:1,y))})}
+function result(r){const v=verdict(r);$('vd').hidden=!v;$('cu').hidden=!v||!res[r.id].m.s;if(v)$('vd').textContent=`${v.t}. ${r.name} ${v.say}.`}
+/* what the client gets, in the words the agency already uses */
+function update(r){const R=res[r.id],m=R.m,e=day(R.to),a=dm(add(e,-6)),b=dm(e),c=cpr(m),w=cpr({n:m.wn,s:m.ws});
+  if(r.lang==='CN'){const k=m.k==='enquiries'?'咨询':m.k==='leads'?'客户资料':m.k==='profile visits'||m.k==='page visits'?'主页访问':'互动';return`老板，${r.name} 广告 ${a} - ${b}：花了 RM${nf(m.s,2)}，${k} ${nf(m.n)} 个${c?`，平均每个 RM${nf(c,2)}`:''}。${w?`前一个星期 ${nf(m.wn)} 个，每个 RM${nf(w,2)}。`:''}`}
+  return`Hi boss, ${r.name} ads ${a} - ${b}: spent RM${nf(m.s,2)}, got ${nf(m.n)} ${m.n===1?one(m.k):m.k}${c?`, abt RM${nf(c,2)} each`:''}.${w?` Week before ${nf(m.wn)}, RM${nf(w,2)} each.`:''}`}
+/* everything to do today, as plain text for the team chat */
+function todo(){const L=[],put=(t,a)=>{if(a.length)L.push('',t,...a)},R=S.rows,A=allAds(),ln=x=>`${x.r.name}, "${tidy(x.a.n)}": ${x.j.why}`;
+  put('🔴 DELIVERY STOPPED',R.filter(r=>rank(r)<2).map(r=>`${r.name}: ${why(r)}, last spend ${dm(r.last)}${res[r.id]?.ended?'. Ad sets also ended, extend the dates after the top-up':''}`));put('🟡 FUNDS LOW OR IDLE',R.filter(r=>rank(r)===2).sort(SORT.days).map(r=>`${r.name}: ${idle(r)?`${RM(r.use)} available, no delivery since ${dm(r.last)}`:pre(r)?`${RM(r.use)} left, about ${nf(Math.floor(base(r)))} days`:why(r)}`));
+  put('📉 RESULTS TO CHECK',R.filter(r=>verdict(r)?.hot).map(r=>`${r.name} ${verdict(r).say}`));for(const[k,t]of[['Blocked','⛔ BLOCKED ADS'],['Cut','✂️ CUT'],['Refresh','🎨 NEW CREATIVE NEEDED'],['Scale','📈 SCALE']])put(t,A.filter(x=>x.j.a===k).map(ln));
+  return`TODAY, ${dm(today())}`+(L.length?'\n'+L.join('\n'):'\nNothing urgent.')+`\n\nSpend data to ${dm(S.date)}`}
+
+/* ---------- Claude ---------- */
+const cErr=e=>e?.code==='rate_limited'?'The AI is busy. Try again in a minute.':e?.code==='not_granted'?'The AI is turned off.':(e?.message||'The AI did not answer. Try again.');
+async function think(p,on,fail){smp??=await claude.use('sample').catch(()=>null);if(!smp){fail('No AI key has been added yet.');return null}try{return(await smp(p,{onText:({text})=>on(text)})).text}catch(e){fail(cErr(e));return null}}
+$('rw').onclick=async()=>{const id=sel,b=$('rw');b.disabled=true;$('rs').textContent=TEAM.ai+' is rewriting';
+  const x=await think(`Rewrite this WhatsApp message from a small Malaysian ad agency to its client. Make it ${$('tone').value}. Keep every RM amount, date and number of days exactly. Sound like a real person typing in Malaysia with common shortforms, not polished, no emoji. Reply with the message only.\n\nMessage:\n${$('msg').value}`,s=>{if(sel===id)$('msg').value=s},m=>$('rs').textContent=m);
+  if(x){edited[id]=x.trim();if(sel===id){setMsg(edited[id]);$('rs').textContent='Rewritten. Read it before you send.'}}b.disabled=false};
+const board=()=>S.rows.map(r=>[r.name,'health '+health(r).toLowerCase(),why(r)+(pre(r)&&!r.cap?', prepaid':''),`last 5 days RM${nf(recent(r))}/day, 4 weeks before RM${nf(norm(r))}/day`,asked(r)?`team started the top-up on ${dm(asked(r).d)}, credit not in yet`:'',+buds[r.id]?.v?`monthly budget RM${nf(+buds[r.id].v)}, month end about RM${nf(monthEnd(r))}`:'',pre(r)?`usable RM${nf(r.use,2)}, ${nf(base(r),1)} days of runway, ${r.cap?'limited by the account spending limit, not by funds':''}`:'',r.last?`last spend ${dm(r.last)} (${r.off} days before the data date)`:'',`this month RM${nf(mtd(r))}`,story(r),'last 14 days '+Array.from({length:14},(_,i)=>nf(spend(r,i-13))).join(' '),...(cache[r.id]?.rows||[]).slice(0,6).map(c=>cache[r.id].team?`campaign "${c.name}" ${c.on?'on':'off'}: 7 days RM${nf(c.now)}, prior week RM${nf(c.was)}`:`campaign "${c.name}" ${c.st}: 7 days RM${nf(c.now.s)}, ${c.now.n??0} ${c.now.t}, RM${c.now.c??'?'} each, prior week RM${c.was?.c??'?'} each`)].filter(Boolean).join('; ')).join('\n');
+
+/* ---------- command bar ---------- */
+let ix=0,items=[],busy=false;
+const goto=r=>[r.name,asked(r)?'waiting for credit':health(r).toLowerCase(),()=>{if(!FL[filter][1](r)){filter='all';filters();table();paint()}pick(r.id,true)}];
+const CMD=()=>[...S.rows.filter(r=>rank(r)<3).sort(SORT.urgency).map(goto),
+  ['Refresh from the sheet','',()=>load(true)],...(window.TEAM?[]:[['Find accounts missing from the sheet','',scan]]),['Show accounts at risk','',()=>{filter='need';go('funds')}],['Show results by client','',()=>go('res')],['Show creative to scale, refresh or cut','',()=>go('ads')],...(window.TEAM?[]:[['Load results from Meta','',()=>results(true)]]),['Copy today\'s list','',()=>copy(todo(),$('fresh'),'Today\'s list copied')],
+  
+  ['Copy the board for Sheets','',()=>copy(['Account\tStatus\tUsable RM\tUsual daily RM\tDays left\tRuns out\tThis month RM',...seen().map(r=>[r.name,health(r),pre(r)?r.use.toFixed(2):'',r.u.toFixed(2),pre(r)?base(r).toFixed(1):'',cut(r)?iso(cut(r)):'',mtd(r).toFixed(2)].join('\t'))].join('\n'),$('fresh'),'Board copied, ready to paste')],
+  ['Copy every top-up message','',()=>copy(S.rows.filter(r=>[1,3,5].includes(r.code)&&!r.un).sort(SORT.urgency).map(r=>r.name+'\n'+(edited[r.id]??text(r))).join('\n\n'),$('fresh'),'Messages copied')],...S.rows.filter(r=>rank(r)>2).sort(SORT.urgency).map(goto)];
+const ASK=['Which account is most at risk, and why?','What should I scale, refresh or cut today?','Write a short update for my team'];
+function menu(){const v=$('q').value.trim(),s=v.toLowerCase(),hit=CMD().filter(c=>c[0].toLowerCase().includes(s));const ai=window.TEAM?TEAM.ai:'Claude';items=[...(v||!ai?[]:ASK.map(a=>[a,'ask '+ai,()=>ask1(a),1])),...hit,...(v&&ai?[[v,'ask '+ai,()=>ask1(v),1]]:[])];if(v&&ai&&/\?$|\s\S+\s/.test(v))items.unshift(items.pop());ix=0;
+  $('ls').replaceChildren(...items.map((c,i)=>{const b=el('button','',el('span','',c[0]),el('span','s',c[1]));b.setAttribute('role','option');b.tabIndex=-1;b.onclick=()=>fire(i);return b}));hi()}
+const hi=()=>[...$('ls').children].forEach((b,i)=>{b.setAttribute('aria-selected',i===ix);if(i===ix)b.scrollIntoView({block:'nearest'})});
+function fire(i){const c=items[i];if(!c||busy)return;if(!c[3])$('dg').close();c[2]()}
+async function ask1(q){if(busy)return;busy=true;$('q').value=q;$('ls').hidden=true;$('an').hidden=false;$('an').textContent=(window.TEAM?TEAM.ai:'Claude')+' is reading the board';
+  await think(`You are the media buying analyst for a small Malaysian ad agency. Answer using only this data. Lead with the answer, plain short sentences, under 130 words, no markdown. If the data cannot answer it, say what is missing. Data date is ${dm(S.date)}. Use media buying terms: critical (delivery stopped), warning (low balance), healthy, inactive, runway, delivery, pacing, cost per result, creative fatigue, scale, refresh, cut. Fewer than 10 results is too little to judge. Do not mention packages or tell anyone to ask a client for an amount.\n\n${board()}\n\nQuestion: ${q}`,s=>$('an').textContent=s,m=>$('an').textContent=m);busy=false}
+function bar(){if($('dg').open||!S.rows.length)return;$('q').value='';$('ls').hidden=false;$('an').hidden=true;$('dg').showModal();menu();$('q').focus()}
+$('open').onclick=bar;$('q').oninput=()=>{$('ls').hidden=false;$('an').hidden=true;menu()};$('dg').onclick=e=>{if(e.target===$('dg'))$('dg').close()};
+$('q').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();ix=(ix+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;hi()}else if(e.key==='Enter'){e.preventDefault();if(!$('ls').hidden)fire(ix)}};
+addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();return bar()}
+  if($('dg').open||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){if(e.key==='Escape')e.target.blur?.();return}
+  const k=e.key.toLowerCase(),rs=view==='res'?seenR():seen(),i=rs.findIndex(r=>r.id===sel);if(!rs.length)return;
+  if('123'.includes(k)){return go(['funds','res','ads'][k-1])}if(view==='ads'&&k!=='/')return;
+  if(k==='/'){e.preventDefault();bar()}else if(k==='j'||k==='arrowdown'){e.preventDefault();pick(rs[Math.min(rs.length-1,i+1)].id)}else if(k==='k'||k==='arrowup'){e.preventDefault();pick(rs[Math.max(0,i-1)].id)}
+  else if(k==='enter'&&sel&&!e.target.closest('button,a')){pick(sel,!open)}else if(k==='escape'&&open)pick(sel,false)
+  else if(k==='c'&&sel&&(pre(cur())&&!cur().cap||cur().bad)){pick(sel,true);$('cp').click()}});
+
+/* ---------- drawing ---------- */
+let P={},back=45,hatch=null,raf=0;
+function pal(){const e=el('i');document.body.append(e);for(const k of['ink','bg','top','soft','line','bar','fut','hot']){e.style.color=`var(--${k})`;P[k]=getComputedStyle(e).color}e.remove();
+  const c=el('canvas'),d=Math.min(2,devicePixelRatio||1);c.width=c.height=5*d;const g=c.getContext('2d');g.scale(d,d);g.strokeStyle=P.hot;g.lineWidth=1.2;for(const o of[-5,0,5]){g.beginPath();g.moveTo(o,5);g.lineTo(o+5,0);g.stroke()}hatch=c}
+function ctx(c){const w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w)return null;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);const p=g.createPattern(hatch,'repeat');p.setTransform(new DOMMatrix().scale(1/d));return{g,w,h,p}}
+const paint=()=>{raf||=requestAnimationFrame(()=>{raf=0;if(!S.date||$('main').hidden)return;all();strips.forEach(x=>x.f?x.f():strip(x));read()})};
+const span=()=>back+AHEAD,xOf=(k,w)=>(k+back-1)*w/span();
+function cross(g,w,h,G=0){const n=G+xOf(1,w-G);g.fillStyle=P.ink;g.fillRect(Math.round(n)-.5,0,1,h);if(hk!=null){g.fillStyle=P.hot;g.fillRect(Math.round(G+xOf(hk+.5,w-G))-.75,0,1.5,h)}}
+function strip({r,c,yc}){
+  const o=ctx(c);if(!o)return;const{g,w,h,p}=o,cw=w/span(),H=h-5,bw=Math.max(1.2,cw-1.4),mx=Math.max(r.u,...days(r,1-back,0))*1.04,Y=v=>Math.max(1.5,v/mx*H),lh=Y(r.u),fh=Y(pace(r));
+  for(let k=1-back;k<=AHEAD;k++){const x=xOf(k,w);
+    if(k<=0){const v=spend(r,k);if(v){const y=Y(v);g.fillStyle=P.bar;g.fillRect(x,h-2-y,bw,y)}else if((pre(r)&&!idle(r)||r.bad||r.off0||halt(r))&&r.last&&add(S.date,k)>r.last){g.fillStyle=p;g.fillRect(x,h-2-lh,cw,lh)}else{g.fillStyle=P.line;g.fillRect(x,h-3,bw,1)}}
+    else if(lost(r,k)){g.fillStyle=p;g.fillRect(x,h-2-lh,cw,lh)}else if(runs(r,k)){g.fillStyle=P.fut;g.fillRect(x,h-2-fh,bw,fh)}else{g.fillStyle=P.line;g.fillRect(x,h-3,bw,1)}}
+  if(pre(r)&&!idle(r)&&left(r)>=1&&left(r)<AHEAD){g.fillStyle=P.hot;g.fillRect(xOf(Math.floor(left(r))+1,w)-1,0,2,h)}
+  cross(g,w,h);yc.textContent=hk==null||hk<=0?RM(spend(r,hk??0)):lost(r,hk)?(r.off0?'off':r.bad?'unpaid':r.cap||halt(r)?'at limit':'no funds'):runs(r,hk)?'~'+RM(pace(r)):'idle'}
+const sums=k=>{let a=0,b=0;for(const r of S.rows){if(k<=0){a+=spend(r,k);if((pre(r)&&!idle(r)||r.bad||r.off0||halt(r))&&r.last&&add(S.date,k)>r.last)b+=r.u}else if(lost(r,k))b+=r.u;else if(runs(r,k))a+=pace(r)}return[a,b]};
+const gut=()=>parseFloat(getComputedStyle($('pf')).marginLeft)<0?50:0;
+function all(){if(view!=='funds')return;
+  const G=gut();back=$('pf').clientWidth-G<430?21:45;const o=ctx($('pf'));if(!o)return;const{g,w,h,p}=o,X=k=>G+xOf(k,w-G),B=h-22,cw=(w-G)/span(),bw=Math.max(1.4,cw-1.6),v=[];for(let k=1-back;k<=AHEAD;k++)v.push([k,...sums(k)]);
+  const pk=v.reduce((x,y)=>y[1]>x[1]&&y[0]<=0?y:x,[0,0,0]),top=Math.max(...v.map(x=>x[1]+x[2]))*(G?1.06:1.24)||1,st=[50,100,200,250,500,1000,2000,5000].find(s=>top/s<=4)||1e4,Y=q=>q/top*(B-6);g.font='13px "Geist Mono",ui-monospace,monospace';g.textBaseline='middle';
+  if(G)for(let q=st;q<top;q+=st){const y=Math.round(B-Y(q))+.5;g.strokeStyle=P.line;g.beginPath();g.moveTo(G,y);g.lineTo(w,y);g.stroke();g.textAlign='right';g.fillStyle=P.soft;g.fillText(nf(q),G-8,y)}
+  for(const [k,a,b] of v){const x=X(k),y=Y(a),z=Y(b);g.fillStyle=k<=0?P.bar:P.fut;g.fillRect(x,B-y,bw,y);if(b){g.fillStyle=p;g.fillRect(x,B-y-z,cw,z)}}
+  if(!G){g.fillStyle=P.soft;g.textAlign='left';g.fillText('peak '+RM(pk[1]),0,9)}
+  g.fillStyle=P.line;g.fillRect(G,B,w-G,1);g.fillStyle=P.soft;g.textAlign='center';let lx=-99;const nx=X(1);for(const [k] of v){const d=add(S.date,k),x=X(k+.5);if(d.getDay()===1&&x-lx>62&&x>G+20&&x<w-24&&Math.abs(x-nx)>50){g.fillText(dm(d),x,h-8);lx=x}}
+  g.fillStyle=P.ink;g.fillText('today',nx,h-8);cross(g,w,B,G)}
+function read(){if(view!=='funds')return;
+  const k=hk??1,[a,b]=sums(k),d=add(S.date,k),n=S.rows.filter(r=>k>0?lost(r,k):(pre(r)&&!idle(r)||r.bad||r.off0||halt(r))&&r.last&&d>r.last).length,it=(t,v,h)=>el('div','',el('span','s',t),el('b','m'+(h?' h':''),v));let L=0;for(let i=1;i<=(k>0?k:0);i++)L+=sums(i)[1];
+  const hy=$('hd').children[4]?.firstChild;if(hy)hy.textContent=hk==null?'Last day':dm(d);
+  $('rd').replaceChildren(it(k<=0?'Actual':Object.keys(tops).length?'Forecast with your plan':gap(d,today())===0?'Today, forecast':'Forecast',wd(d)),it(k>0?'can run':'spent',RM(a)),it(n?`cannot run, ${n} ${n===1?'account':'accounts'}`:'cannot run',RM(b),b),k>0?it('spend lost by then',RM(L),L):it('of a possible',RM(a+b)))}
+const point=e=>{const c=e.target.closest?.('canvas');if(!c)return;const b=c.getBoundingClientRect(),G=c===$('pf')?gut():0,k=Math.max(1-back,Math.min(AHEAD,Math.floor((e.clientX-b.left-G)/(b.width-G)*span())+1-back));if(k!==hk){hk=k;paint()}};
+$('bd').addEventListener('pointermove',e=>{if(e.target.closest('canvas'))point(e);else if(hk!=null&&e.pointerType!=='touch'){hk=null;paint()}});$('bd').addEventListener('pointerdown',point);$('bd').addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){hk=null;paint()}});
+
+/* ---------- made-up accounts, only on request ---------- */
+$('demo').onclick=()=>{const d=new Date();S.date=add(d,-1);const mk=(name,u,use,off=0,card=0)=>{const h={};for(let i=off;i<60;i++)h[+add(S.date,-i)]=u*(.75+Math.abs(Math.sin(i*7+u))*.5);return{id:name,name,lang:'EN',card:!!card,code:card?9:use<1?1:use/u<=7?5:8,use:card?null:use,u,last:add(S.date,-off),off,h,owed:0}};
+  S.rows=[mk('Kopi Corner',52,0,6),mk('Tyre House',38,0,1),mk('Sunny Clinic',61,240),mk('Batik Lane',29,410),mk('Grill Bros',44,900),mk('Panda Movers',170,0,0,1),mk('Kaki Sports',35,0,0,1),mk('Durian Lab',48,0,12,1)];S.tpl={'No funds':{EN:'Hi boss, {name} ads acc fund finish already, ads stopped since {date}. Can help top up RM{topup} ah? Incl {tax} tax, can run abt {cover} days. Tq'},'Top up soon':{EN:'Hi boss, {name} ads acc left abt RM{left} only, can run until {date}. Can help top up RM{topup}? Incl {tax} tax, enough for abt {cover} days. Tq'}};
+  show();$('fresh').textContent='Made-up accounts. Press Refresh to read your sheet.'};
+
+/* ---------- start ---------- */
+$('refresh').onclick=()=>load(true);
+const ro=new ResizeObserver(paint);ro.observe($('bd'));const re=()=>{pal();paint()},mo=new MutationObserver(re);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',re);document.fonts?.ready.then(paint);
+pal();
+const start=d=>{if(d?.v===2){({sel,open,tops,edited,filter,sort}=d)}load().then(()=>{if(open&&cur())detail();memory()})};
+window.claude?.hot?.snapshot?.(()=>({v:2,sel,open,tops,edited,filter,sort}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+<style>claude-header,.w{padding-left:max(16px,2.2vw,env(safe-area-inset-left));padding-right:max(16px,2.2vw,env(safe-area-inset-right))}body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}#get{background:var(--ink);color:var(--bg);border-color:var(--ink)}@media(max-width:600px){#get{order:9;margin-left:auto;min-height:32px;padding-block:3px}#fresh{order:8;flex:1 1 60%!important;width:auto!important;min-width:0}}#how{position:fixed;inset:auto 12px 12px;z-index:98;max-width:420px;margin:auto;background:var(--top);color:var(--ink);border:1px solid var(--soft);border-radius:12px;padding:16px;display:grid;gap:10px;font-size:15px}#how[hidden]{display:none}</style>
+<div id="how" hidden role="dialog" aria-labelledby="howt"><strong id="howt">Install Adfocus Tower</strong><span id="hows"></span><button id="howx">OK</button></div>
+<script>(()=>{
+  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone;if(app)return;
+  const b=document.createElement('button');b.id='get';b.textContent='Install';b.hidden=true;document.getElementById('refresh').after(b);
+  let ask=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false});addEventListener('appinstalled',()=>{b.hidden=true});if(ios)b.hidden=false;
+  const how=document.getElementById('how');document.getElementById('howx').onclick=()=>{how.hidden=true;b.focus()};
+  b.onclick=async()=>{if(ask){const e=ask;ask=null;e.prompt();const{outcome}=await e.userChoice;b.hidden=outcome==='accepted'||!ios;return}
+    document.getElementById('hows').textContent='In Safari, tap the Share button, then Add to Home Screen.';how.hidden=false;document.getElementById('howx').focus()};
+})()</script>
+</body></html>
