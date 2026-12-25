@@ -110,7 +110,17 @@ window.TEAM=(()=>{
   const APP="https://script.google.com/macros/s/AKfycbxcnQxNi-DWv9Tog08hqjFp31LLP8MkqGI4sr0ub5amp_3HhmtabLbf9sb_eSKGevL_Ag/exec";
   const post=async(what,args)=>{const x=await fetch(APP,{method:'POST',body:JSON.stringify({what,args:args||{},session}),redirect:'follow',credentials:'omit'}).catch(()=>{throw new Error('no internet connection')});const j=await x.json();if(!j.ok)throw new Error(j.error);return j.data};
   const send=(what,args)=>window.google?.script?new Promise((ok,no)=>google.script.run.withSuccessHandler(t=>ok(JSON.parse(t))).withFailureHandler(no).api(KEY,what,args||{},session)):post(what,args);
-  const call=async(what,args)=>{for(;;){if(gate)await gate;const used=session;try{return await send(what,args)}catch(e){if(!/PIN needed/.test(e?.message||e))throw e;if(used===session)await(gate??=ask())}}};
+  /* The last numbers stay on this device, so the page opens at once. Only a signed-in device can use them, for 3 days at most. */
+  const DAY=864e5,T4=["'Fund Runway'!A1:AA66","'Fund Runway'!AC7:AE1200","'Ads Dashboard'!A10:E31","'Tower Results'!A2:D60"];
+  let kept={};const until=Number(session.split('.')[0])||0;
+  try{if(until>Date.now())kept=JSON.parse(localStorage.getItem('tower-kept')||'{}')||{};for(const k in kept)if(!(Date.now()-kept[k].t<3*DAY))delete kept[k]}catch{kept={}}
+  const write=()=>{try{Object.keys(kept).length?localStorage.setItem('tower-kept',JSON.stringify(kept)):localStorage.removeItem('tower-kept')}catch{}};if(!Object.keys(kept).length)write();
+  const keep=(k,v)=>{if(session){kept[k]={t:Date.now(),v};write()}return v};
+  /* the sheet is filled by 8am Malaysia time. After that, look again every 6 hours */
+  const fresh=t=>{const n=Date.now(),eight=Math.floor((n-5*6e4)/DAY)*DAY+5*6e4;return t<=n&&t>=eight&&n-t<6*36e5};
+  const age=()=>Math.min(...T4.map(k=>kept[k]?.t||0));
+  const forget=()=>{kept={};write();try{localStorage.removeItem('tower-session')}catch{}for(const d of document.querySelectorAll('dialog[open]'))d.close();const m=document.getElementById('main');if(m&&!m.hidden){m.hidden=true;hid=true}};let hid=false;
+  const call=async(what,args)=>{for(;;){if(gate)await gate;const used=session;try{return await send(what,args)}catch(e){if(!/PIN needed/.test(e?.message||e))throw e;if(used===session){forget();await(gate??=ask())}}}};
   /* one screen for every waiting read; nothing about clients is on the page before this passes */
   const ask=()=>new Promise(done=>{
     const d=document.createElement('div');d.id='pin';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','pin-t');
@@ -119,19 +129,23 @@ window.TEAM=(()=>{
     d.append(st);document.body.append(d);const i=d.querySelector('#pin-i'),b=d.querySelector('#pin-b'),p=d.querySelector('#pin-s');i.focus();
     d.addEventListener('keydown',e=>e.stopPropagation());
     d.querySelector('form').onsubmit=async e=>{e.preventDefault();if(!i.value||b.disabled)return;b.disabled=true;p.textContent='Checking';
-      try{const r=await send('pin',{pin:i.value});if(r.ok){session=r.session;try{localStorage.setItem('tower-session',session)}catch{}d.remove();gate=null;return done()}
+      try{const r=await send('pin',{pin:i.value});if(r.ok){session=r.session;try{localStorage.setItem('tower-session',session)}catch{}d.remove();gate=null;done();if(hid){hid=false;T.load?.()}return}
         p.textContent=r.wait?`Too many wrong tries. Try again in ${r.wait} minutes.`:r.left==null?'Wrong PIN. Try again.':`Wrong PIN. ${r.left} ${r.left===1?'try':'tries'} left.`}catch{p.textContent='Could not check the PIN. Try again.'}
       b.disabled=false;i.value='';i.focus()}});
   const subs={asks:null,budgets:null,targets:null},ids={};let busy=0;
-  const notes=async()=>{if(busy||gate)return;const n=await call('notes').catch(()=>null);if(n&&!busy)for(const c in subs)subs[c]?.({docs:n[c].map(v=>({data:()=>v}))})};
+  const notes=async()=>{if(busy||gate)return;const n=await call('notes').catch(()=>null);if(n&&!busy){if(JSON.stringify(n)!==JSON.stringify(kept.notes?.v))keep('notes',n);tell(n)}};
+  const tell=n=>{for(const c in subs)subs[c]?.({docs:n[c].map(v=>({data:()=>v}))})};
   setInterval(()=>{if(!document.hidden)notes()},60000);
   const put=async(c,id,v)=>{busy++;try{await call('note',{c,id,v})}finally{busy--}notes()};
   const use={
-    mcp:{callTool:async(s,t,i)=>({payload:{values:await call('values',{range:i.range})}})},
-    db:{collection:c=>({onSnapshot:f=>{subs[c]=f;if(c==='targets')notes()}}),doc:p=>{const c=p.split('/')[0];return{set:v=>put(c,v.id,v),remove:id=>put(c,id,null)}}},
+    mcp:{callTool:async(s,t,i,o)=>({payload:{values:!o?.cache?.refresh&&kept[i.range]?kept[i.range].v:keep(i.range,await call('values',{range:i.range}))}})},
+    db:{collection:c=>({onSnapshot:f=>{subs[c]=f;if(c==='targets'){if(kept.notes)tell(kept.notes.v);notes()}}}),doc:p=>{const c=p.split('/')[0];return{set:v=>put(c,v.id,v),remove:id=>put(c,id,null)}}},
     sample:async(p,o)=>{const{text}=await call('think',{prompt:p});o?.onText?.({text});return{text}}};
   window.claude={use:async n=>use[n]||null};
-  const T={ai:'',campaigns:id=>call('campaigns',{id})};
+  const T={ai:'',campaigns:async(id,again)=>{const k='c:'+id,c=kept[k];return!again&&c&&fresh(c.t)&&c.t>=age()?c.v:keep(k,await call('campaigns',{id}))},
+    read:()=>{const d=new Date(age()||Date.now()),t=d.toLocaleTimeString('en-MY',{hour:'numeric',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+t},
+    check:()=>{if(session&&!gate&&!document.hidden&&!document.getElementById('main').hidden&&!document.getElementById('refresh').disabled&&!fresh(age()))T.load?.()}};
+  document.addEventListener('visibilitychange',()=>T.check());setInterval(()=>T.check(),6e5);
   addEventListener('DOMContentLoaded',()=>call('ai').then(({name})=>{if(!name)return;T.ai=name;document.querySelector('#open .lg').textContent='Jump or ask '+name;document.querySelector('#open .sm').textContent='Ask '+name;document.getElementById('q').placeholder='Account, command, or a question for '+name;document.getElementById('rw').hidden=document.getElementById('tone').hidden=false}).catch(()=>{}));
   return T})();
 </script>
@@ -197,7 +211,7 @@ async function load(force){
     const get=range=>once(range).catch(async e=>{if(!e?.retryable)throw e;await new Promise(f=>setTimeout(f,Math.min(6e4,e.retryAfterMs||1500+Math.random()*1500)));return once(range)});
     const a=await get("'Fund Runway'!A1:AA66"),[log,dash,tr]=await Promise.all([get("'Fund Runway'!AC7:AE1200"),get("'Ads Dashboard'!A10:E31").catch(()=>[]),once("'Tower Results'!A2:D60").catch(()=>[])]);
     build(a,log,dash);fromSheet(tr);if(!S.date||!S.rows.length)throw{code:'empty'};if(force)cache={};show();
-    $('fresh').textContent=`Spend to ${dm(S.date)}, read ${new Date().toLocaleTimeString('en-MY',{hour:'numeric',minute:'2-digit'})}`
+    $('fresh').textContent=`Spend to ${dm(S.date)}, read ${TEAM.read()}`
   }catch(e){stop(e?.code==='empty'?'The Fund Runway tab came back empty. Check that it still exists.':e?.code==='none'?'Open this page in Claude while signed in, so it can read your sheet.':WHY[e?.code]||`Google Sheets did not answer${e?.code?` (${e.code}${e.message?': '+String(e.message).slice(0,140):''})`:e?.message?` (${e.message})`:''}. Press Refresh to try again.`)}
   $('refresh').disabled=false;if(S.rows.length&&metaOk&&!window.TEAM&&stale())results()}
 
@@ -298,15 +312,15 @@ const list=p=>{let x=p.ad_entities;if(typeof x==='string')try{x=JSON.parse(x)}ca
 const key=s=>s.trim().toLowerCase(),money=x=>num(x?.value??x);
 const mErr=e=>e?.code==='none'?'Open this page in Claude to read Meta.':['needs_reauth','server_not_connected'].includes(e?.code)?'Reconnect the Meta Ads connector in claude.ai Settings, then try again.':['approval_required','consent_required','not_in_manifest'].includes(e?.code)?'Allow the Meta Ads connector for this page, then try again.':'Meta did not answer. Try again in a moment.';
 const accts=async()=>ids??=(await meta('ads_get_ad_accounts',{limit:100})).ad_accounts||[];
-$('lm').onclick=()=>{delete cache[sel];pull(cur())};
+$('lm').onclick=()=>{delete cache[sel];pull(cur(),true)};
 function camps(r){$('ct').hidden=true;$('rv').hidden=$('pr').hidden=true;$('rvt').textContent='';$('lm').textContent='Reload';$('lm').disabled=false;$('cs').textContent='Spend per campaign from the daily Meta sync.';if(window.TEAM)return cache[r.id]?drawTeam(r):pull(r);if(cache[r.id])draw7(r);else if(metaOk)pull(r)}
 function drawTeam(r){const c=cache[r.id];$('lm').disabled=false;$('lm').textContent='Reload';$('ct').hidden=!c.rows.length;$('cs').textContent=c.rows.length?`${c.on} ${c.on===1?'ad is':'ads are'} on and spent in the last 7 days.`:'No campaign spent in the last 14 days.';
   $('ct').tHead.rows[0].replaceChildren(...['Campaign','Last 7 days','7 before','Change'].map(t=>el('th','',t)));
   $('ct').tBodies[0].replaceChildren(...c.rows.map(x=>{const nm=el('td','',el('span','',x.name),document.createElement('br'),el('span','s',(x.on?'On':'Off')+(x.last?`, last spend ${dm(new Date(x.last))}`:'')));nm.style.fontFamily='Geist,sans-serif';const d=x.was?x.now/x.was-1:null;return el('tr','',nm,el('td','',RM(x.now)),el('td','',RM(x.was)),el('td',d!=null&&d<=-.4?'h':'',d==null?'new':pct(d)))}))}
 /* the benchmark arrives as text: one heading per ad set, then a table whose CPR row holds value, percentile and cohort curve */
 const peers=p=>{const t=typeof p==='string'?p:p?.result;if(typeof t!=='string')return[];return t.split(/^## Ad set /m).slice(1).map(x=>{const n=x.match(/^\S+\s+\S+\s+(.+?)(?:\s+\(campaign \d+\))?\s*$/m),c=x.match(/^\|\s*CPR\s*\|([^|]*)\|([^|]*)\|[^|]*\|([^|]*)\|/m),m=c?.[3].match(/p50=([\d.]+)/);return c&&n?{n:n[1],v:num(c[1]),p:num(c[2]),m:m?+m[1]:null}:null}).filter(x=>x&&x.v!=null&&x.p!=null)};
-async function pull(r){
-  if(window.TEAM){$('lm').disabled=true;$('cs').textContent='Reading campaigns';try{cache[r.id]={team:1,...await TEAM.campaigns(r.id)}}catch(e){if(sel===r.id){$('cs').textContent='Campaigns did not load. '+(e.message||'Try again.');$('lm').disabled=false}return}if(sel===r.id&&open)drawTeam(r);return}
+async function pull(r,anew){
+  if(window.TEAM){$('lm').disabled=true;$('cs').textContent='Reading campaigns';try{cache[r.id]={team:1,...await TEAM.campaigns(r.id,anew)}}catch(e){if(sel===r.id){$('cs').textContent='Campaigns did not load. '+(e.message||'Try again.');$('lm').disabled=false}return}if(sel===r.id&&open)drawTeam(r);return}
   $('lm').disabled=true;$('cs').textContent='Reading Meta';
   try{const a=(await accts()).find(x=>key(x.ad_account_name)===key(r.id));
     if(!a)cache[r.id]={no:'Meta does not list this account for your login.'};else if(!a.is_ads_mcp_enabled||!a.is_queryable)cache[r.id]={no:'Meta is not readable here, so check it in Ads Manager.'};
@@ -519,10 +533,10 @@ $('demo').onclick=()=>{const d=new Date();S.date=add(d,-1);const mk=(name,u,use,
   show();$('fresh').textContent='Made-up accounts. Press Refresh to read your sheet.'};
 
 /* ---------- start ---------- */
-$('refresh').onclick=()=>load(true);
+$('refresh').onclick=()=>load(true);TEAM.load=()=>load(true);
 const ro=new ResizeObserver(paint);ro.observe($('bd'));const re=()=>{pal();paint()},mo=new MutationObserver(re);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',re);document.fonts?.ready.then(paint);
 pal();
-const start=d=>{if(d?.v===2){({sel,open,tops,edited,filter,sort}=d)}load().then(()=>{if(open&&cur())detail();memory()})};
+const start=d=>{if(d?.v===2){({sel,open,tops,edited,filter,sort}=d)}load().then(()=>{if(open&&cur())detail();memory();TEAM.check()})};
 window.claude?.hot?.snapshot?.(()=>({v:2,sel,open,tops,edited,filter,sort}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
@@ -537,7 +551,7 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
 @media(max-width:640px){#gb{order:2;margin-left:auto}#vs{order:3;flex-basis:100%;margin:0}#gd dl div{grid-template-columns:92px minmax(0,1fr)}}
 </style>
 <dialog id="gd" aria-labelledby="gt"><header><h2 id="gt">Guide</h2><button id="gx">Close</button></header><div id="gi" tabindex="0" role="region" aria-label="Guide text">
-<h3>Every morning</h3><p>Numbers update by about 8am and run up to yesterday. They are not live.</p>
+<h3>Every morning</h3><p>Numbers update by about 8am and run up to yesterday. They are not live. The page opens with the last numbers it read, then looks for new ones after 8am and every 6 hours. Tap Refresh to check now.</p>
 <ul><li>Read the top of the page first. It names the accounts that need attention.</li><li>Tap a name there to open the account.</li><li>Then go through Funds, Results and Creative.</li></ul>
 <h3 id="g-funds">Funds: can the ads keep running?</h3>
 <dl><div><dt class="h">Critical</dt><dd>Ads have stopped or cannot run: out of credit, payment failed, spending limit reached or account disabled.</dd></div>
