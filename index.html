@@ -31,7 +31,7 @@ claude-header h1{font-size:15px;font-weight:600;margin-right:4px}#fresh{margin-r
 @media(max-width:1000px){#open{min-width:0}}
 @media(max-width:640px){#fresh{flex-basis:100%;order:9;margin:0}claude-header h1{margin-right:auto}#open kbd,.lg{display:none}claude-header button{padding-inline:9px}}@media(min-width:641px){.sm{display:none}}@media(pointer:coarse){#ft{display:none!important}}
 </style>
-<claude-header><h1>Adfocus control tower</h1><span id="fresh" class="s" role="status">Reading your sheet</span><button id="open"><span class="lg">Jump to an account</span><span class="sm">Jump</span><kbd>/</kbd></button><button id="refresh">Refresh</button></claude-header>
+<claude-header><h1>Adfocus control tower</h1><span id="fresh" class="s" role="status">Reading your sheet</span><button id="open"><span class="lg">Jump to an account</span><span class="sm">Jump</span><kbd>/</kbd></button><button id="refresh"><i id="spin" aria-hidden="true">↻</i><span>Refresh</span><kbd aria-hidden="true">R</kbd></button></claude-header>
 
 <style>
 #lead{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px 48px;align-items:start;padding-block:22px 18px}
@@ -67,7 +67,7 @@ claude-header h1{font-size:15px;font-weight:600;margin-right:4px}#fresh{margin-r
 @container(max-width:1060px){#rd{grid-template-columns:minmax(0,1fr);gap:7px}#rd b{font-size:16px}.g{grid-template-columns:150px minmax(0,1fr) 58px 74px 98px}.c5,.c6{display:none}.c4{display:none}}
 @container(max-width:600px){.g{grid-template-columns:minmax(0,1fr) 54px 62px 94px;column-gap:8px}.st{grid-column:1/-1;order:9;padding-bottom:7px}#pfr{display:block}#rd{padding:4px 0 12px;grid-template-columns:1fr 1fr;gap:8px 14px}#pf{height:150px;width:100%;margin:0}.hs{display:none}}
 </style>
-<div id="vw" class="w"><div class="row" role="group" aria-label="View"><button data-v="funds" aria-pressed="true">Funds</button><button data-v="res" aria-pressed="false">Results</button><button data-v="ads" aria-pressed="false">Creative</button></div><span id="vs" class="s" role="status"></span><button id="lr">Load results from Meta</button><button id="rep-b" aria-haspopup="dialog">Reports</button><button id="gb" aria-haspopup="dialog">Guide</button></div>
+<div id="vw" class="w"><div class="row" role="group" aria-label="View"><button data-v="funds" aria-pressed="true" data-n="Funds"><kbd aria-hidden="true">1</kbd>Funds<em></em></button><button data-v="res" aria-pressed="false" data-n="Results"><kbd aria-hidden="true">2</kbd>Results<em></em></button><button data-v="ads" aria-pressed="false" data-n="Creative"><kbd aria-hidden="true">3</kbd>Creative<em></em></button></div><span id="vs" class="s" role="status"></span><button id="lr">Load results from Meta</button><button id="rep-b" aria-haspopup="dialog"><kbd>P</kbd><span>Reports</span></button><button id="gb" aria-haspopup="dialog" aria-label="Guide"><kbd>?</kbd><span>Guide</span></button></div>
 <section id="bd" class="v-funds" aria-label="Accounts">
 <div class="g" id="pfr"><div class="hs"><h3 style="font-size:14.5px">All accounts</h3><p class="s" style="font-size:13px;line-height:1.4">Daily spend, then a 30 day forecast. Hatched is spend that cannot run.</p></div><div class="st"><canvas id="pf" role="img" aria-label="Total daily spend for the last weeks and the next 30 days"></canvas></div><div id="rd"></div></div>
 <div class="g" id="hd"></div><div id="rows"></div>
@@ -85,7 +85,7 @@ claude-header h1{font-size:15px;font-weight:600;margin-right:4px}#fresh{margin-r
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--top);color:var(--ink);padding:0;width:min(640px,calc(100vw - 24px));margin-top:12vh;box-shadow:0 24px 70px #0006}dialog::backdrop{background:#0007}
 #q{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:15px 16px;outline:0}#ls{max-height:46vh;overflow:auto;padding:6px}#ls button{width:100%;justify-content:space-between;border:0;background:none;min-height:38px;white-space:normal;text-align:left}#ls [aria-selected=true]{background:color-mix(in srgb,var(--ink) 9%,transparent)}#an{padding:14px 16px;white-space:pre-wrap;border-top:1px solid var(--line);max-height:44vh;overflow:auto;line-height:1.6}
 </style>
-<div id="ft" class="w s"><span class="nt"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> views</span><span><kbd>J</kbd> <kbd>K</kbd> move</span><span><kbd>Enter</kbd> open or close</span><span><kbd>C</kbd> copy message</span><span><kbd>/</kbd> commands</span></div>
+<div id="ft" class="w s"><span class="nt"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> views</span><span><kbd>J</kbd> <kbd>K</kbd> move</span><span><kbd>Enter</kbd> open or close</span><span><kbd>C</kbd> copy message</span><span><kbd>/</kbd> commands</span><span><kbd>R</kbd> refresh</span><span><kbd>P</kbd> reports</span><span><kbd>?</kbd> guide</span></div>
 <style>
 #kb{display:none}
 @media(max-width:640px){#open{display:none}#main{padding-bottom:66px}.r{scroll-margin-bottom:84px!important}
@@ -248,7 +248,7 @@ function signals(){
     if(f.length)o.push([r,2e5+f[0][0].now.s,'',f.length===1?`needs new creative for "${tidy(f[0][0].n)}"`:`needs new creative for ${f.length} ads`,'ads']);
     if(k.length)o.push([r,1e5+k[0][0].now.s,'',k.length===1?`has an ad to cut, "${tidy(k[0][0].n)}" at ${RM(cpr(k[0][0].now)||k[0][0].now.s,2)}${k[0][0].now.n?' each':' with no results'}`:`has ${k.length} ads to cut`,'ads'])}
   return o.sort((x,y)=>y[1]-x[1])}
-function lead(){
+function lead(){TEAM.counts?.(TEAM.last={funds:S.rows.filter(r=>rank(r)<3).length,res:S.rows.filter(r=>verdict(r)?.hot).length,ads:allAds().filter(x=>['Blocked','Cut','Refresh'].includes(x.j.a)).length});
   const sg=signals().slice(0,Object.keys(res).length?6:4);$('sg').hidden=!sg.length;$('sg').replaceChildren(...sg.map(([r,,,t,to])=>{const b=el('button','',el('span','',el('b','',r.name),el('span','s',' '+t)));b.onclick=()=>{if(to==='ads'){af=r.name;return go('ads')}if(to!==(view==='res'?'res':undefined))go(to||'funds');if(view==='funds'&&!FL[filter][1](r)){filter='all';filters();table();paint()}pick(r.id,true)};return el('li','',b)}));
   const N=t=>S.rows.filter(r=>health(r)===t).length,z=S.rows.filter(r=>rank(r)<2),nx=S.rows.filter(r=>pre(r)&&!idle(r)&&base(r)>=1).sort((a,b)=>base(a)-base(b))[0],lossy=z.reduce((t,r)=>t+r.u,0),late=gap(today(),S.date)-1;
   let tot=0,av=0;for(const r of S.rows)if(!r.un){tot+=spend(r,0);for(let k=1;k<8;k++)av+=spend(r,-k)/7}
@@ -542,17 +542,17 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
 }
 </script>
 <style>
-#gb{order:3}#vs{order:2}#vs:empty{display:none}
+#vs{order:2}#vs:empty{display:none}
 #gd{width:min(680px,calc(100vw - 24px));margin:auto;max-height:min(86vh,86dvh);overflow:hidden}#gd[open]{display:flex;flex-direction:column}
 #gd header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}#gd h2{font-size:17px;font-weight:600}
 #gi{overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 22px;position:relative}#gi:focus-visible{outline-offset:-3px}
 #gd h3{font-size:15.5px;font-weight:600;margin:20px 0 4px}#gd p{color:var(--soft);font-size:14.5px;margin:0 0 6px;max-width:66ch}
 #gd dl{margin:8px 0 0}#gd dl div{display:grid;grid-template-columns:116px minmax(0,1fr);gap:4px 14px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}#gd dt{font-weight:500}#gd dd{margin:0}#gd ul{margin:8px 0 0;padding-left:18px;font-size:14.5px;display:grid;gap:6px}
-@media(max-width:640px){#gb{order:2;margin-left:auto}#vs{order:3;flex-basis:100%;margin:0}#gd dl div{grid-template-columns:92px minmax(0,1fr)}}
+@media(max-width:640px){#gd dl div{grid-template-columns:92px minmax(0,1fr)}}
 </style>
 <dialog id="gd" aria-labelledby="gt"><header><h2 id="gt">Guide</h2><button id="gx">Close</button></header><div id="gi" tabindex="0" role="region" aria-label="Guide text">
 <h3>Every morning</h3><p>Numbers update by about 8am and run up to yesterday. They are not live. The page opens with the last numbers it read, then looks for new ones after 8am and every 6 hours. Tap Refresh to check now.</p>
-<ul><li>Read the top of the page first. It names the accounts that need attention.</li><li>Tap a name there to open the account.</li><li>Then go through Funds, Results and Creative.</li></ul>
+<ul><li>Read the top of the page first. It names the accounts that need attention.</li><li>Tap a name there to open the account.</li><li>Then go through Funds, Results and Creative. The orange number on each tab is how many need a look.</li></ul>
 <h3 id="g-funds">Funds: can the ads keep running?</h3>
 <dl><div><dt class="h">Critical</dt><dd>Ads have stopped or cannot run: out of credit, payment failed, spending limit reached or account disabled.</dd></div>
 <div><dt>Warning</dt><dd>Act soon: low balance, payment due, close to the spending limit, or has funds but is not spending.</dd></div>
@@ -577,7 +577,7 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
 <div><dt>Starved</dt><dd>Meta gives the budget to other ads, so this one has hardly run.</dd></div></dl>
 <h3>Reports: the text you send to a client</h3><p>Tap Reports, pick the client and the dates, then choose one block for each campaign, ad set or ad. Untick what the client does not need, then tap Copy report. You can edit the text first. It has about the last 2 months, up to yesterday.</p>
 <h3>Good to know</h3>
-<ul><li>This page only reads from Meta. Make every change in Ads Manager, and check there before you cut or scale.</li><li>Monthly budget, target cost and Mark as on it are shared. A change shows for the whole team.</li><li>Shortcuts: <kbd>/</kbd> finds any account or command, <kbd>J</kbd> and <kbd>K</kbd> move down and up the list, <kbd>↵</kbd> opens or closes an account. On a phone, use <kbd>/</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>↵</kbd> in the bottom bar.</li><li>Keep the link and the PIN inside the team.</li></ul>
+<ul><li>This page only reads from Meta. Make every change in Ads Manager, and check there before you cut or scale.</li><li>Monthly budget, target cost and Mark as on it are shared. A change shows for the whole team.</li><li>Shortcuts: <kbd>/</kbd> finds any account or command, <kbd>J</kbd> and <kbd>K</kbd> move down and up the list, <kbd>↵</kbd> opens or closes an account. <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch views, <kbd>R</kbd> refreshes, <kbd>P</kbd> opens Reports and <kbd>?</kbd> opens this guide. On a phone, use <kbd>/</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>↵</kbd> in the bottom bar.</li><li>Keep the link and the PIN inside the team.</li></ul>
 </div></dialog>
 <script>(()=>{const d=document.getElementById('gd'),i=document.getElementById('gi');
 document.getElementById('gb').onclick=()=>{d.showModal();const v=document.querySelector('#vw [data-v][aria-pressed=true]')?.dataset.v,h=v&&v!=='funds'&&document.getElementById('g-'+v);i.scrollTop=h?h.offsetTop-14:0};
@@ -590,8 +590,7 @@ document.getElementById('gx').onclick=()=>d.close();d.onclick=e=>{if(e.target===
 #rep input[type=date]{min-width:0;color-scheme:inherit}#rep-k{border:0;margin:16px 0 0;padding:0;min-width:0}#rep-k legend{font-size:13px;color:var(--soft);padding:0;margin-bottom:2px}
 #rep-k .ck{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);color:var(--ink);font-size:14px;cursor:pointer}#rep-k .ck input{width:18px;height:18px;margin:0;padding:0;accent-color:var(--hot)}#rep-k .ck span{overflow-wrap:anywhere}#rep-k .ck i{font:13px "Geist Mono",ui-monospace,monospace;color:var(--soft);white-space:nowrap}
 #rep-t{margin-top:16px;min-height:300px;resize:vertical;line-height:1.55;font-size:15px}#rep-s{color:var(--soft);font-size:13.5px}
-@media(max-width:640px){#rep{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0}#rep header{padding-top:max(12px,env(safe-area-inset-top))}#rep-f{grid-template-columns:1fr 1fr}#rep-f label:first-child{grid-column:1/-1}#rep-d{grid-template-columns:1fr 1fr}#rep-p{grid-column:1/-1}#rep-k .ck{min-height:44px}
-#vw{gap:8px 5px}#vw>.row,#vw>div{display:contents}#vw button{flex:1 1 auto;justify-content:center;padding-inline:3px;margin:0!important}}
+@media(max-width:640px){#rep{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0}#rep header{padding-top:max(12px,env(safe-area-inset-top))}#rep-f{grid-template-columns:1fr 1fr}#rep-f label:first-child{grid-column:1/-1}#rep-d{grid-template-columns:1fr 1fr}#rep-p{grid-column:1/-1}#rep-k .ck{min-height:44px}}
 </style>
 <dialog id="rep" aria-labelledby="rep-h"><header><h2 id="rep-h">Client report</h2><button id="rep-x">Close</button></header><div id="rep-i">
 <div id="rep-f"><label>Client<select id="rep-c"></select></label><label>One block for each<select id="rep-l"><option value="c">Campaign</option><option value="s">Ad set</option><option value="a">Ad</option></select></label><label>Language<select id="rep-g"><option value="EN">English</option><option value="CN">中文</option></select></label></div>
@@ -652,6 +651,26 @@ $('c').onchange=()=>open($('c').value);$('l').onchange=()=>{own().l=$('l').value
 for(const i of['a','b2'])$(i).onchange=()=>{for(const x of $('p').children)x.setAttribute('aria-pressed',false);draw()};for(const x of $('p').children)x.onclick=()=>dates(x.dataset.p);
 $('y').onclick=async()=>{const t=$('t');if(!t.value)return;try{await navigator.clipboard.writeText(t.value)}catch{t.focus();t.select();if(!document.execCommand('copy'))return say('Select the text and copy it.')}say('Copied. Paste it to the client.')};
 $('x').onclick=()=>D.close();D.onclick=e=>{if(e.target===D)D.close()};D.addEventListener('keydown',e=>e.stopPropagation())})()</script>
+<style>
+/* editor tabs for the views, keyboard keys for the actions */
+#vw{gap:0 8px;padding-block:0;align-items:center}#vw>.row{display:flex;gap:0;align-self:stretch}
+#vw [data-v]{font:14px "Geist Mono",ui-monospace,monospace;letter-spacing:-.02em;text-transform:lowercase;min-height:46px;padding:0 16px;gap:9px;border:1px solid transparent;border-bottom:0;border-radius:0;background:none;color:var(--soft);position:relative;margin-bottom:-1px}
+#vw [data-v]:hover{color:var(--ink)}#vw [data-v][aria-pressed=true]{background:var(--top);color:var(--ink);border-color:var(--line);box-shadow:inset 0 2px 0 var(--hot)}
+#vw [data-v] kbd{border:0;background:none;padding:0;font-size:12.5px}#vw [data-v] em{font-style:normal;color:var(--hott);font-size:13px}#vw [data-v] em:empty{display:none}
+#refresh,#gb,#rep-b,#open{font:13.5px "Geist Mono",ui-monospace,monospace;letter-spacing:-.02em;text-transform:lowercase;border-bottom-width:3px;background:var(--top);gap:9px}
+:is(#refresh,#gb,#rep-b,#open) kbd{border:0;background:none;padding:0;color:var(--hott);font-size:13px}:is(#refresh,#gb,#rep-b,#open):active:not(:disabled){border-bottom-width:1px;transform:translateY(2px)}
+#refresh:disabled{opacity:1;color:var(--soft)}#spin{display:inline-block;width:1ch;font-style:normal;text-align:center;color:var(--hott)}#rep-b{order:3}#gb{order:4}
+@media(pointer:coarse),(max-width:640px){#vw kbd,#refresh kbd{display:none}#gb kbd{display:inline!important}#gb span{display:none}}
+@media(max-width:640px){#vw{gap:0 5px;padding-inline:12px}#vw>.row{flex:1 1 auto}#vw [data-v]{flex:1 1 auto;padding:0 5px;gap:6px;font-size:13.5px;justify-content:center}#rep-b{padding-inline:9px;font-size:13px}#gb{min-width:38px;padding-inline:0}#vs{order:-1;flex-basis:100%;margin:0 0 6px;padding-left:4px}#rep-b,#gb{min-height:38px}}
+@media(max-width:374px){#vw{gap:0 4px;padding-inline:8px}#vw [data-v]{padding:0 3px;gap:4px;font-size:13px}#rep-b{padding-inline:6px}#gb{min-width:32px}#vs{padding-left:8px}}
+</style>
+<script>(()=>{const $=x=>document.getElementById(x),R=$('refresh'),s=$('spin'),still=matchMedia('(prefers-reduced-motion:reduce)');let t,n=0;
+/* the classic terminal spinner while the sheet is being read */
+const turn=()=>{clearInterval(t);if(R.disabled&&!still.matches)t=setInterval(()=>s.textContent='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'[n++%10],80);else s.textContent=R.disabled?'·':'↻'};new MutationObserver(turn).observe(R,{attributes:true,attributeFilter:['disabled']});turn();
+/* how many need a look, on each tab */
+TEAM.counts=o=>{for(const k in o){const b=document.querySelector(`#vw [data-v=${k}]`);b.querySelector('em').textContent=o[k]||'';b.setAttribute('aria-label',b.dataset.n+(o[k]?`, ${o[k]} to look at`:''))}};
+if(TEAM.last)TEAM.counts(TEAM.last);
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open],#pin')||$('main').hidden)return;const b={r:'refresh',p:'rep-b','?':'gb'}[e.key.toLowerCase()];if(b&&!$(b).disabled){e.preventDefault();$(b).click()}})})()</script>
 <script>(()=>{const $=x=>document.getElementById(x),key=k=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));
 $('kc').onclick=()=>$('open').click();
 for(const b of document.querySelectorAll('#kb .mv'))b.onclick=()=>{const on=()=>document.querySelector('#rows [aria-expanded=true]')?.closest('.r');if(b.dataset.k==='Enter'&&!document.querySelector('#rows .on'))key('j');key(b.dataset.k);on()?.scrollIntoView({block:'start'})};
