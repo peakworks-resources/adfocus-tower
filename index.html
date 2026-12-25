@@ -67,7 +67,7 @@ claude-header h1{font-size:15px;font-weight:600;margin-right:4px}#fresh{margin-r
 @container(max-width:1060px){#rd{grid-template-columns:minmax(0,1fr);gap:7px}#rd b{font-size:16px}.g{grid-template-columns:150px minmax(0,1fr) 58px 74px 98px}.c5,.c6{display:none}.c4{display:none}}
 @container(max-width:600px){.g{grid-template-columns:minmax(0,1fr) 54px 62px 94px;column-gap:8px}.st{grid-column:1/-1;order:9;padding-bottom:7px}#pfr{display:block}#rd{padding:4px 0 12px;grid-template-columns:1fr 1fr;gap:8px 14px}#pf{height:150px;width:100%;margin:0}.hs{display:none}}
 </style>
-<div id="vw" class="w"><div class="row" role="group" aria-label="View"><button data-v="funds" aria-pressed="true">Funds</button><button data-v="res" aria-pressed="false">Results</button><button data-v="ads" aria-pressed="false">Creative</button></div><span id="vs" class="s" role="status"></span><button id="lr">Load results from Meta</button><button id="gb" aria-haspopup="dialog">Guide</button></div>
+<div id="vw" class="w"><div class="row" role="group" aria-label="View"><button data-v="funds" aria-pressed="true">Funds</button><button data-v="res" aria-pressed="false">Results</button><button data-v="ads" aria-pressed="false">Creative</button></div><span id="vs" class="s" role="status"></span><button id="lr">Load results from Meta</button><button id="rep-b" aria-haspopup="dialog">Reports</button><button id="gb" aria-haspopup="dialog">Guide</button></div>
 <section id="bd" class="v-funds" aria-label="Accounts">
 <div class="g" id="pfr"><div class="hs"><h3 style="font-size:14.5px">All accounts</h3><p class="s" style="font-size:13px;line-height:1.4">Daily spend, then a 30 day forecast. Hatched is spend that cannot run.</p></div><div class="st"><canvas id="pf" role="img" aria-label="Total daily spend for the last weeks and the next 30 days"></canvas></div><div id="rd"></div></div>
 <div class="g" id="hd"></div><div id="rows"></div>
@@ -119,7 +119,7 @@ window.TEAM=(()=>{
   /* the sheet is filled by 8am Malaysia time. After that, look again every 6 hours */
   const fresh=t=>{const n=Date.now(),eight=Math.floor((n-5*6e4)/DAY)*DAY+5*6e4;return t<=n&&t>=eight&&n-t<6*36e5};
   const age=()=>Math.min(...T4.map(k=>kept[k]?.t||0));
-  const forget=()=>{kept={};write();try{localStorage.removeItem('tower-session')}catch{}for(const d of document.querySelectorAll('dialog[open]'))d.close();const m=document.getElementById('main');if(m&&!m.hidden){m.hidden=true;hid=true}};let hid=false;
+  const forget=()=>{kept={};write();try{localStorage.removeItem('tower-session');localStorage.removeItem('tower-rep')}catch{}for(const d of document.querySelectorAll('dialog[open]'))d.close();const m=document.getElementById('main');if(m&&!m.hidden){m.hidden=true;hid=true}};let hid=false;
   const call=async(what,args)=>{for(;;){if(gate)await gate;const used=session;try{return await send(what,args)}catch(e){if(!/PIN needed/.test(e?.message||e))throw e;if(used===session){forget();await(gate??=ask())}}}};
   /* one screen for every waiting read; nothing about clients is on the page before this passes */
   const ask=()=>new Promise(done=>{
@@ -142,7 +142,7 @@ window.TEAM=(()=>{
     db:{collection:c=>({onSnapshot:f=>{subs[c]=f;if(c==='targets'){if(kept.notes)tell(kept.notes.v);notes()}}}),doc:p=>{const c=p.split('/')[0];return{set:v=>put(c,v.id,v),remove:id=>put(c,id,null)}}},
     sample:async(p,o)=>{const{text}=await call('think',{prompt:p});o?.onText?.({text});return{text}}};
   window.claude={use:async n=>use[n]||null};
-  const T={ai:'',campaigns:async(id,again)=>{const k='c:'+id,c=kept[k];return!again&&c&&fresh(c.t)&&c.t>=age()?c.v:keep(k,await call('campaigns',{id}))},
+  const T={ai:'',ask:(what,args)=>call(what,args),campaigns:async(id,again)=>{const k='c:'+id,c=kept[k];return!again&&c&&fresh(c.t)&&c.t>=age()?c.v:keep(k,await call('campaigns',{id}))},
     read:()=>{const d=new Date(age()||Date.now()),t=d.toLocaleTimeString('en-MY',{hour:'numeric',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+t},
     check:()=>{if(session&&!gate&&!document.hidden&&!document.getElementById('main').hidden&&!document.getElementById('refresh').disabled&&!fresh(age()))T.load?.()}};
   document.addEventListener('visibilitychange',()=>T.check());setInterval(()=>T.check(),6e5);
@@ -472,7 +472,7 @@ const board=()=>S.rows.map(r=>[r.name,'health '+health(r).toLowerCase(),why(r)+(
 let ix=0,items=[],busy=false;
 const goto=r=>[r.name,asked(r)?'waiting for credit':health(r).toLowerCase(),()=>{if(!FL[filter][1](r)){filter='all';filters();table();paint()}pick(r.id,true)}];
 const CMD=()=>[...S.rows.filter(r=>rank(r)<3).sort(SORT.urgency).map(goto),
-  ['Refresh from the sheet','',()=>load(true)],...(window.TEAM?[]:[['Find accounts missing from the sheet','',scan]]),['Show accounts at risk','',()=>{filter='need';go('funds')}],['Show results by client','',()=>go('res')],['Show creative to scale, refresh or cut','',()=>go('ads')],...(window.TEAM?[]:[['Load results from Meta','',()=>results(true)]]),['Copy today\'s list','',()=>copy(todo(),$('fresh'),'Today\'s list copied')],
+  ['Refresh from the sheet','',()=>load(true)],['Make a client report','',()=>document.getElementById('rep-b').click()],...(window.TEAM?[]:[['Find accounts missing from the sheet','',scan]]),['Show accounts at risk','',()=>{filter='need';go('funds')}],['Show results by client','',()=>go('res')],['Show creative to scale, refresh or cut','',()=>go('ads')],...(window.TEAM?[]:[['Load results from Meta','',()=>results(true)]]),['Copy today\'s list','',()=>copy(todo(),$('fresh'),'Today\'s list copied')],
   
   ['Copy the board for Sheets','',()=>copy(['Account\tStatus\tUsable RM\tUsual daily RM\tDays left\tRuns out\tThis month RM',...seen().map(r=>[r.name,health(r),pre(r)?r.use.toFixed(2):'',r.u.toFixed(2),pre(r)?base(r).toFixed(1):'',cut(r)?iso(cut(r)):'',mtd(r).toFixed(2)].join('\t'))].join('\n'),$('fresh'),'Board copied, ready to paste')],
   ['Copy every top-up message','',()=>copy(S.rows.filter(r=>[1,3,5].includes(r.code)&&!r.un).sort(SORT.urgency).map(r=>r.name+'\n'+(edited[r.id]??text(r))).join('\n\n'),$('fresh'),'Messages copied')],...S.rows.filter(r=>rank(r)>2).sort(SORT.urgency).map(goto)];
@@ -575,12 +575,83 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
 <div><dt>Testing</dt><dd>Under 3 days old. Leave it running.</dd></div>
 <div><dt>Watch</dt><dd>Fewer than 10 results, too few to judge.</dd></div>
 <div><dt>Starved</dt><dd>Meta gives the budget to other ads, so this one has hardly run.</dd></div></dl>
+<h3>Reports: the text you send to a client</h3><p>Tap Reports, pick the client and the dates, then choose one block for each campaign, ad set or ad. Untick what the client does not need, then tap Copy report. You can edit the text first. It has about the last 2 months, up to yesterday.</p>
 <h3>Good to know</h3>
 <ul><li>This page only reads from Meta. Make every change in Ads Manager, and check there before you cut or scale.</li><li>Monthly budget, target cost and Mark as on it are shared. A change shows for the whole team.</li><li>Shortcuts: <kbd>/</kbd> finds any account or command, <kbd>J</kbd> and <kbd>K</kbd> move down and up the list, <kbd>↵</kbd> opens or closes an account. On a phone, use <kbd>/</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>↵</kbd> in the bottom bar.</li><li>Keep the link and the PIN inside the team.</li></ul>
 </div></dialog>
 <script>(()=>{const d=document.getElementById('gd'),i=document.getElementById('gi');
 document.getElementById('gb').onclick=()=>{d.showModal();const v=document.querySelector('#vw [data-v][aria-pressed=true]')?.dataset.v,h=v&&v!=='funds'&&document.getElementById('g-'+v);i.scrollTop=h?h.offsetTop-14:0};
 document.getElementById('gx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('keydown',e=>e.stopPropagation())})()</script>
+<style>
+#rep{width:min(860px,calc(100vw - 24px));margin:auto;max-height:min(92vh,92dvh);overflow:hidden}#rep[open]{display:flex;flex-direction:column}
+#rep header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}#rep h2{font-size:17px;font-weight:600}
+#rep-i{overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 20px}#rep label{font-size:13px;color:var(--soft);display:grid;gap:4px;min-width:0}
+#rep-f{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}#rep-d{display:grid;grid-template-columns:repeat(2,minmax(0,170px)) minmax(0,1fr);gap:12px;align-items:end;margin-top:12px}#rep-p{display:flex;flex-wrap:wrap;gap:6px}#rep-p [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#rep input[type=date]{min-width:0;color-scheme:inherit}#rep-k{border:0;margin:16px 0 0;padding:0;min-width:0}#rep-k legend{font-size:13px;color:var(--soft);padding:0;margin-bottom:2px}
+#rep-k .ck{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);color:var(--ink);font-size:14px;cursor:pointer}#rep-k .ck input{width:18px;height:18px;margin:0;padding:0;accent-color:var(--hot)}#rep-k .ck span{overflow-wrap:anywhere}#rep-k .ck i{font:13px "Geist Mono",ui-monospace,monospace;color:var(--soft);white-space:nowrap}
+#rep-t{margin-top:16px;min-height:300px;resize:vertical;line-height:1.55;font-size:15px}#rep-s{color:var(--soft);font-size:13.5px}
+@media(max-width:640px){#rep{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0}#rep header{padding-top:max(12px,env(safe-area-inset-top))}#rep-f{grid-template-columns:1fr 1fr}#rep-f label:first-child{grid-column:1/-1}#rep-d{grid-template-columns:1fr 1fr}#rep-p{grid-column:1/-1}#rep-k .ck{min-height:44px}
+#vw{gap:8px 5px}#vw>.row,#vw>div{display:contents}#vw button{flex:1 1 auto;justify-content:center;padding-inline:3px;margin:0!important}}
+</style>
+<dialog id="rep" aria-labelledby="rep-h"><header><h2 id="rep-h">Client report</h2><button id="rep-x">Close</button></header><div id="rep-i">
+<div id="rep-f"><label>Client<select id="rep-c"></select></label><label>One block for each<select id="rep-l"><option value="c">Campaign</option><option value="s">Ad set</option><option value="a">Ad</option></select></label><label>Language<select id="rep-g"><option value="EN">English</option><option value="CN">中文</option></select></label></div>
+<div id="rep-d"><label>From<input type="date" id="rep-a"></label><label>To<input type="date" id="rep-b2"></label><div id="rep-p"><button data-p="w">Report week</button><button data-p="7">Last 7 days</button><button data-p="m">This month</button><button data-p="l">Last month</button></div></div>
+<fieldset id="rep-k"></fieldset>
+<textarea id="rep-t" aria-label="Report text" spellcheck="false"></textarea>
+<div class="row" style="margin-top:10px"><button class="go" id="rep-y">Copy report</button><span id="rep-s" role="status"></span></div>
+</div></dialog>
+<script>(()=>{const $=x=>document.getElementById('rep-'+x),D=document.getElementById('rep'),el=(t,p,...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),day=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)},add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),dm=s=>{const d=day(s);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]};
+const nf=(n,d)=>n.toLocaleString('en-MY',{minimumFractionDigits:d,maximumFractionDigits:d}),RM=n=>'RM'+nf(n,2),each=n=>'RM'+nf(n,n>0&&n<.1?3:2),AGES=['18-24','25-34','35-44','45-54','55-64','65+'];
+let list=null,data={},C=null,R=null,mem={};try{mem=JSON.parse(localStorage.getItem('tower-rep')||'{}')||{}}catch{}
+const save=()=>{try{localStorage.setItem('tower-rep',JSON.stringify(mem))}catch{}},own=()=>mem[C.id]??={};
+/* what the ad is paid to bring in, in the words the client reports use */
+const kind=t=>/messag|conversation|lead/i.test(t)?'q':/purchase|sale/i.test(t)?'s':/profile.visit|page.visit/i.test(t)?'v':/interaction|engagement/i.test(t)?'i':/like|follow/i.test(t)?'f':/thruplay|view/i.test(t)?'p':'r';
+const W={EN:{q:['Enquiries','enquiry'],s:['Sales','sale'],v:['Profile visits','profile visit'],i:['Interactions','interaction'],f:['Followers','follower'],p:['Video views','video view'],r:['Results','result']},CN:{q:'咨询',s:'销售',v:'主页访问',i:'互动',f:'粉丝',p:'视频观看',r:'成效'}};
+const STATE={Selangor:'雪兰莪','Kuala Lumpur':'吉隆坡',Johor:'柔佛','Negeri Sembilan':'森美兰',Perak:'霹雳',Penang:'槟城','Pulau Pinang':'槟城',Kedah:'吉打',Kelantan:'吉兰丹',Terengganu:'登嘉楼',Pahang:'彭亨',Malacca:'马六甲',Melaka:'马六甲',Perlis:'玻璃市',Sabah:'沙巴',Sarawak:'砂拉越',Putrajaya:'布城',Labuan:'纳闽'};
+/* Meta gives a dropped pin as coordinates only, so it is named after the nearest town, or the nearest city for a wide circle */
+const TOWN=[['Puchong','蒲种',3.03,101.61],['Sri Serdang','史里沙登',3.02,101.71],['Petaling Jaya','八打灵再也',3.1,101.63],['Subang Jaya','梳邦再也',3.05,101.58],['Shah Alam','莎阿南',3.07,101.52],['Klang','巴生',3.04,101.45],['Kajang','加影',2.99,101.79],['Cheras','蕉赖',3.08,101.74],['Ampang','安邦',3.15,101.76],['Kepong','甲洞',3.21,101.64],['Rawang','万挠',3.32,101.57],['Cyberjaya','赛城',2.92,101.65],['Bangi','万宜',2.93,101.78],['Semenyih','士毛月',2.95,101.85]],CITY=[['Kuala Lumpur','吉隆坡',3.14,101.69],['Johor Bahru','新山',1.49,103.74],['George Town','乔治市',5.41,100.33],['Ipoh','怡保',4.6,101.08],['Melaka','马六甲',2.2,102.25],['Seremban','芙蓉',2.73,101.94],['Kuantan','关丹',3.81,103.33],['Kota Kinabalu','亚庇',5.98,116.07],['Kuching','古晋',1.55,110.34],['Alor Setar','亚罗士打',6.12,100.37],['Kota Bharu','哥打峇鲁',6.13,102.24],['Kuala Terengganu','瓜拉登嘉楼',5.33,103.14]];
+const near=(L,a,b)=>L.map(p=>[p,Math.hypot(p[2]-a,p[3]-b)*111]).sort((x,y)=>x[1]-y[1])[0];
+function place(p,cn){if(typeof p==='string')try{return new Intl.DisplayNames([cn?'zh-Hans':'en'],{type:'region'}).of(p)}catch{return p}
+  let[n,km,a,b]=p,wide='';if(!n&&a){let t=km<15&&near(TOWN,a,b);if(!t||t[1]>8){t=near(CITY,a,b);wide=cn?'一带':' area'}n=t[1]>60?(cn?'地图定点':'pinned location'):t[0][cn?1:0]+wide}else if(cn)n=STATE[n]||n;
+  return n+(km?cn?` ${km}公里内`:` (${km} km radius)`:'')}
+const where=(s,cn)=>{const j=cn?'、':', ',x=(s[5]||[]).map(p=>place(p,cn));return((s[4]||[]).map(p=>place(p,cn)).join(j)||'-')+(x.length?cn?` (不包括 ${x.join(j)})`:` (excluding ${x.join(j)})`:'')};
+const tidy=(n,l)=>{let s=n.replace(/^\s*\[(ENGAGEMENT|LEAD|LEADS|TRAFFIC|AWARENESS|SALES)\]\s*/i,'').trim();for(const[a,b]of C.names||[])s=s.replace(new RegExp(a,'i'),b);return s.trim()||n};
+/* add the days up into one line per campaign, ad set or ad. Same name means same line */
+function sum(a,b,l){const G={},only=(own().only??C.only??'').toLowerCase();
+  for(const ad in R.ads){const[n,sid,t]=R.ads[ad],s=R.sets[sid]||['',''],k=kind(t);if(only&&!s[0].toLowerCase().includes(only))continue;
+    const raw=l==='c'?R.camps[s[1]]||'':l==='s'?s[0]:n,name=tidy(raw,l),key=l+'|'+name+(l==='a'?'|'+tidy(s[0]):'')+'|'+k,g=G[key]??={key,name,k,set:tidy(s[0]),sets:{},s:0,n:0,since:'9',age:[0,0,0,0,0,0],st:{},top:99};
+    const at=(C.first||[]).indexOf(sid);if(l==='s'&&at>-1)g.top=Math.min(g.top,at);
+    for(const d in R.days){const x=R.days[d][ad];if(x&&d<g.since)g.since=d;if(!x||d<a||d>b)continue;g.s+=x[0];g.n+=x[1];x[2].forEach((v,i)=>g.age[i]+=v);for(const r in x[3])g.st[r]=(g.st[r]||0)+x[3][r];if(x[0]>0)g.sets[sid]=s}
+    if(!Object.keys(g.sets).length)g.last=s}
+  /* a client's fixed ad sets still get a line when they spent nothing, but not from before they existed */
+  const on=g=>g.s>0||g.top<99&&g.since<=b,L=Object.values(G).sort((x,y)=>x.top-y.top||y.s-x.s);
+  for(const g of L){const same=L.filter(o=>o!==g&&o.name===g.name&&on(o)&&on(g));g.show=g.name+(same.length?l==='a'&&same.some(o=>o.set!==g.set)?` (${g.set})`:` (${W.EN[g.k][0].toLowerCase()})`:'')}
+  return L.filter(on)}
+const uniq=(L,j)=>[...new Set(L)].join(j);
+function block(g,cn,l){const S=Object.values(g.sets).length?Object.values(g.sets):g.last?[g.last]:[],w=W[cn?'CN':'EN'][g.k],c=g.n?each(g.s/g.n):g.s?'-':RM(0);
+  const age=AGES.map((a,i)=>g.age[i]?`${a} (${nf(g.age[i],0)})`:'').filter(Boolean).join(' | ')||'-',top=Object.entries(g.st).filter(x=>x[0].toLowerCase()!=='unknown'&&x[1]>=.005).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([r,v])=>`${cn?STATE[r]||r:r} ${RM(v)}`).join(' | ')||'-';
+  const ages=uniq(S.map(s=>`${s[2]||18} - ${s[3]||65}`),' / '),loc=uniq(S.map(s=>where(s,cn)),' / ');
+  if(cn)return[`${g.show} 广告:`,`年龄范围: ${ages}`,`地区: ${loc}`,`广告花费: ${RM(g.s)}`,`${w}数量: ${nf(g.n,0)}`,`每个${w}成本: ${c}`,`${w}年龄分布: ${age}`,`主要地区 (按花费): ${top}`].join('\n');
+  const end={c:'Campaign',s:'Ad',a:'Ad'}[l];return[`${g.show}${/\b(ads?|campaign)$/i.test(g.show)?'':' '+end}:`,`Age range: ${ages}`,`Location: ${loc}`,`Ad spend: ${RM(g.s)}`,`${w[0]}: ${nf(g.n,0)}`,`Cost per ${w[1]}: ${c}`,`${w[0]} by age: ${age}`,`Top locations (by spend): ${top}`].join('\n')}
+const say=t=>$('s').textContent=t;
+function draw(){if(!R)return;const a=$('a').value,b=$('b2').value,l=$('l').value,cn=$('g').value==='CN';if(!a||!b||a>b){$('k').replaceChildren();$('t').value='';return say('Pick a From date that is before the To date.')}
+  const L=sum(a,b,l),off=own().off||{};
+  $('k').replaceChildren(el('legend',{textContent:L.length?'Include':'Nothing was spent in these dates.'}),...L.map(g=>{const i=el('input',{type:'checkbox',checked:!off[g.key]});i.onchange=()=>{const o=own().off??={};if(i.checked)delete o[g.key];else o[g.key]=1;save();text()};return el('label',{className:'ck'},i,el('span',{textContent:g.show}),el('i',{textContent:RM(g.s)}))}));
+  const text=()=>{const P=L.filter(g=>!(own().off||{})[g.key]),s=P.reduce((t,g)=>t+g.s,0);
+    $('t').value=P.length?[C.name.toUpperCase(),`${cn?'时间':'Period'}: ${dm(a)} - ${dm(b)}`,...P.map(g=>block(g,cn,l))].join('\n\n'):'';
+    $('t').style.height='auto';$('t').style.height=Math.min($('t').scrollHeight+4,900)+'px';
+    const from=Object.keys(R.days).sort()[0]||R.to;say(`${RM(s)} in total. ${b>R.to||a<from?`Only ${dm(from)} to ${dm(R.to)} is available. `:''}Read from Meta ${C.at?dm(C.at.slice(0,10))+', '+C.at.slice(11,16):''}.`)};text()}
+function dates(p){const t=new Date(),y=day(R.to<iso(add(t,-1))?R.to:iso(add(t,-1)));let a,b;
+  if(p==='w'){const s=C.start||1,w=(t.getDay()+6)%7+1;b=add(t,-(((w-s+7)%7)+1));a=add(b,-6)}else if(p==='7'){b=y;a=add(y,-6)}else if(p==='m'){b=y;a=new Date(y.getFullYear(),y.getMonth(),1)}else{b=new Date(t.getFullYear(),t.getMonth(),0);a=new Date(b.getFullYear(),b.getMonth(),1)}
+  $('a').value=iso(a);$('b2').value=iso(b);for(const x of $('p').children)x.setAttribute('aria-pressed',x.dataset.p===p);draw()}
+async function open(id){C=list.find(c=>c.id===id)||list[0];mem.last=C.id;save();$('c').value=C.id;$('l').value=own().l||'s';$('g').value=own().g||(C.lang==='CN'?'CN':'EN');R=null;$('k').replaceChildren();$('t').value='';say('Reading '+C.name);const me=C;
+  try{const r=data[C.id]??=await TEAM.ask('report',{id:C.id});if(C!==me)return;R=r;$('a').min=$('b2').min=Object.keys(R.days).sort()[0]||'';$('a').max=$('b2').max=R.to;dates('w')}catch(e){if(C===me)say('The report did not load. '+(e.message||'Try again.'))}}
+document.getElementById('rep-b').onclick=async()=>{D.showModal();if(list&&Date.now()-list.at<36e5)return;say('Reading the client list');try{const L=await TEAM.ask('reports');data={};list=L.sort((x,y)=>x.name.localeCompare(y.name));list.at=Date.now();if(!L.length)return say('No report data yet. It is collected every morning at about 5am.');$('c').replaceChildren(...L.map(c=>el('option',{value:c.id,textContent:c.name})));open(mem.last)}catch(e){say('The client list did not load. '+(e.message||'Try again.'))}};
+$('c').onchange=()=>open($('c').value);$('l').onchange=()=>{own().l=$('l').value;save();draw()};$('g').onchange=()=>{own().g=$('g').value;save();draw()};
+for(const i of['a','b2'])$(i).onchange=()=>{for(const x of $('p').children)x.setAttribute('aria-pressed',false);draw()};for(const x of $('p').children)x.onclick=()=>dates(x.dataset.p);
+$('y').onclick=async()=>{const t=$('t');if(!t.value)return;try{await navigator.clipboard.writeText(t.value)}catch{t.focus();t.select();if(!document.execCommand('copy'))return say('Select the text and copy it.')}say('Copied. Paste it to the client.')};
+$('x').onclick=()=>D.close();D.onclick=e=>{if(e.target===D)D.close()};D.addEventListener('keydown',e=>e.stopPropagation())})()</script>
 <script>(()=>{const $=x=>document.getElementById(x),key=k=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));
 $('kc').onclick=()=>$('open').click();
 for(const b of document.querySelectorAll('#kb .mv'))b.onclick=()=>{const on=()=>document.querySelector('#rows [aria-expanded=true]')?.closest('.r');if(b.dataset.k==='Enter'&&!document.querySelector('#rows .on'))key('j');key(b.dataset.k);on()?.scrollIntoView({block:'start'})};
