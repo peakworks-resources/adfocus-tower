@@ -86,6 +86,16 @@ dialog{border:1px solid var(--line);border-radius:10px;background:var(--top);col
 #q{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:15px 16px;outline:0}#ls{max-height:46vh;overflow:auto;padding:6px}#ls button{width:100%;justify-content:space-between;border:0;background:none;min-height:38px;white-space:normal;text-align:left}#ls [aria-selected=true]{background:color-mix(in srgb,var(--ink) 9%,transparent)}#an{padding:14px 16px;white-space:pre-wrap;border-top:1px solid var(--line);max-height:44vh;overflow:auto;line-height:1.6}
 </style>
 <div id="ft" class="w s"><span class="nt"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> views</span><span><kbd>J</kbd> <kbd>K</kbd> move</span><span><kbd>Enter</kbd> open or close</span><span><kbd>C</kbd> copy message</span><span><kbd>/</kbd> commands</span></div>
+<style>
+#kb{display:none}
+@media(max-width:640px){#open{display:none}#main{padding-bottom:66px}.r{scroll-margin-bottom:84px!important}
+#kb{position:fixed;inset:auto 0 0;z-index:50;display:flex;gap:6px;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:var(--top);border-top:1px solid var(--line)}
+#kb button{font:14px "Geist Mono",ui-monospace,monospace;min-height:42px;padding:0;min-width:42px;border-bottom-width:3px;background:var(--bg);touch-action:manipulation}#kb button:active{border-bottom-width:1px;transform:translateY(2px)}
+#kb #kc{flex:1;min-width:0;justify-content:flex-start;gap:9px;padding:0 12px;color:var(--soft)}#kc b{font-weight:500;color:var(--hott)}#kt{overflow:hidden;text-overflow:ellipsis}#kc i{width:7px;height:16px;margin-left:-5px;background:var(--hot);animation:kb 1.1s steps(1) infinite}
+#main:has(.v-ads) #kb .mv{display:none}#q,#ls button{font-family:"Geist Mono",ui-monospace,monospace;letter-spacing:-.02em}#q{font-size:16px}#ls button{font-size:13.5px;min-height:44px}}
+@keyframes kb{50%{opacity:0}}@media(prefers-reduced-motion:reduce){#kc i{animation:none}}
+</style>
+<div id="kb" role="toolbar" aria-label="Shortcuts"><button id="kc" aria-label="Jump to an account or run a command"><b>/</b><span id="kt">jump or command</span><i></i></button><button class="mv" data-k="j" aria-label="Next account">J</button><button class="mv" data-k="k" aria-label="Previous account">K</button><button class="mv" data-k="Enter" aria-label="Open or close the account">↵</button></div>
 </main>
 
 <div id="dt" hidden><div><h3>Funding</h3><dl id="fx" class="m"></dl><div id="tb"><div class="row"><label for="amt" class="s">Top-up RM</label><input id="amt" class="m" type="number" inputmode="numeric" min="0" step="50"><span class="row" id="ps"></span></div><p id="te" class="s" style="margin-top:9px"></p></div><div class="row" id="bb" style="margin-top:14px"><label for="bud" class="s">Monthly budget RM</label><input id="bud" class="m" type="number" inputmode="numeric" min="0" step="50" placeholder="not set"><span id="bs" class="s"></span></div><div class="row" id="tgr" style="margin-top:8px"><label for="tgt" class="s">Target cost per result RM</label><input id="tgt" class="m" type="number" inputmode="decimal" min="0" step="0.5" placeholder="not set" style="width:112px"></div><div class="row" style="margin-top:12px"><button id="ign" hidden>Not my client, hide it</button></div></div>
@@ -552,11 +562,16 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
 <div><dt>Watch</dt><dd>Fewer than 10 results, too few to judge.</dd></div>
 <div><dt>Starved</dt><dd>Meta gives the budget to other ads, so this one has hardly run.</dd></div></dl>
 <h3>Good to know</h3>
-<ul><li>This page only reads from Meta. Make every change in Ads Manager, and check there before you cut or scale.</li><li>Monthly budget, target cost and Mark as on it are shared. A change shows for the whole team.</li><li>Keep the link and the PIN inside the team.</li></ul>
+<ul><li>This page only reads from Meta. Make every change in Ads Manager, and check there before you cut or scale.</li><li>Monthly budget, target cost and Mark as on it are shared. A change shows for the whole team.</li><li>Shortcuts: <kbd>/</kbd> finds any account or command, <kbd>J</kbd> and <kbd>K</kbd> move down and up the list, <kbd>↵</kbd> opens or closes an account. On a phone, tap them in the bottom bar.</li><li>Keep the link and the PIN inside the team.</li></ul>
 </div></dialog>
 <script>(()=>{const d=document.getElementById('gd'),i=document.getElementById('gi');
 document.getElementById('gb').onclick=()=>{d.showModal();const v=document.querySelector('#vw [data-v][aria-pressed=true]')?.dataset.v,h=v&&v!=='funds'&&document.getElementById('g-'+v);i.scrollTop=h?h.offsetTop-14:0};
 document.getElementById('gx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('keydown',e=>e.stopPropagation())})()</script>
+<script>(()=>{const $=x=>document.getElementById(x),key=k=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));
+$('kc').onclick=()=>$('open').click();
+for(const b of document.querySelectorAll('#kb .mv'))b.onclick=()=>{const on=()=>document.querySelector('#rows [aria-expanded=true]')?.closest('.r');if(b.dataset.k==='Enter'&&!document.querySelector('#rows .on'))key('j');key(b.dataset.k);on()?.scrollIntoView({block:'start'})};
+/* the bar doubles as the status line, since the header is off screen once you scroll */
+let t;new MutationObserver(()=>{const s=$('fresh').textContent;if(!s)return;$('kt').textContent=s;clearTimeout(t);t=setTimeout(()=>$('kt').textContent='jump or command',2600)}).observe($('fresh'),{childList:true,characterData:true,subtree:true})})()</script>
 <style>claude-header,.w{padding-left:max(16px,2.2vw,env(safe-area-inset-left));padding-right:max(16px,2.2vw,env(safe-area-inset-right))}body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}#get{background:var(--ink);color:var(--bg);border-color:var(--ink)}@media(max-width:600px){#get{order:9;margin-left:auto;min-height:32px;padding-block:3px}#fresh{order:8;flex:1 1 60%!important;width:auto!important;min-width:0}}#how{position:fixed;inset:auto 12px 12px;z-index:98;max-width:420px;margin:auto;background:var(--top);color:var(--ink);border:1px solid var(--soft);border-radius:12px;padding:16px;display:grid;gap:10px;font-size:15px}#how[hidden]{display:none}</style>
 <div id="how" hidden role="dialog" aria-labelledby="howt"><strong id="howt">Install Adfocus Tower</strong><span id="hows"></span><button id="howx">OK</button></div>
 <script>(()=>{
