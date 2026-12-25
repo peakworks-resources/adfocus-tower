@@ -67,7 +67,7 @@ claude-header h1{font-size:15px;font-weight:600;margin-right:4px}#fresh{margin-r
 @container(max-width:1060px){#rd{grid-template-columns:minmax(0,1fr);gap:7px}#rd b{font-size:16px}.g{grid-template-columns:150px minmax(0,1fr) 58px 74px 98px}.c5,.c6{display:none}.c4{display:none}}
 @container(max-width:600px){.g{grid-template-columns:minmax(0,1fr) 54px 62px 94px;column-gap:8px}.st{grid-column:1/-1;order:9;padding-bottom:7px}#pfr{display:block}#rd{padding:4px 0 12px;grid-template-columns:1fr 1fr;gap:8px 14px}#pf{height:150px;width:100%;margin:0}.hs{display:none}}
 </style>
-<div id="vw" class="w"><div class="row" role="group" aria-label="View"><button data-v="funds" aria-pressed="true">Funds</button><button data-v="res" aria-pressed="false">Results</button><button data-v="ads" aria-pressed="false">Creative</button></div><span id="vs" class="s" role="status"></span><button id="lr">Load results from Meta</button></div>
+<div id="vw" class="w"><div class="row" role="group" aria-label="View"><button data-v="funds" aria-pressed="true">Funds</button><button data-v="res" aria-pressed="false">Results</button><button data-v="ads" aria-pressed="false">Creative</button></div><span id="vs" class="s" role="status"></span><button id="lr">Load results from Meta</button><button id="gb" aria-haspopup="dialog">Guide</button></div>
 <section id="bd" class="v-funds" aria-label="Accounts">
 <div class="g" id="pfr"><div class="hs"><h3 style="font-size:14.5px">All accounts</h3><p class="s" style="font-size:13px;line-height:1.4">Daily spend, then a 30 day forecast. Hatched is spend that cannot run.</p></div><div class="st"><canvas id="pf" role="img" aria-label="Total daily spend for the last weeks and the next 30 days"></canvas></div><div id="rd"></div></div>
 <div class="g" id="hd"></div><div id="rows"></div>
@@ -517,6 +517,46 @@ window.claude?.hot?.snapshot?.(()=>({v:2,sel,open,tops,edited,filter,sort}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
 </script>
+<style>
+#gb{order:3}#vs{order:2}#vs:empty{display:none}
+#gd{width:min(680px,calc(100vw - 24px));margin:auto;max-height:min(86vh,86dvh);overflow:hidden}#gd[open]{display:flex;flex-direction:column}
+#gd header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}#gd h2{font-size:17px;font-weight:600}
+#gi{overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 22px;position:relative}#gi:focus-visible{outline-offset:-3px}
+#gd h3{font-size:15.5px;font-weight:600;margin:20px 0 4px}#gd p{color:var(--soft);font-size:14.5px;margin:0 0 6px;max-width:66ch}
+#gd dl{margin:8px 0 0}#gd dl div{display:grid;grid-template-columns:116px minmax(0,1fr);gap:4px 14px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}#gd dt{font-weight:500}#gd dd{margin:0}#gd ul{margin:8px 0 0;padding-left:18px;font-size:14.5px;display:grid;gap:6px}
+@media(max-width:640px){#gb{order:2;margin-left:auto}#vs{order:3;flex-basis:100%;margin:0}#gd dl div{grid-template-columns:92px minmax(0,1fr)}}
+</style>
+<dialog id="gd" aria-labelledby="gt"><header><h2 id="gt">Guide</h2><button id="gx">Close</button></header><div id="gi" tabindex="0" role="region" aria-label="Guide text">
+<h3>Every morning</h3><p>Numbers update by about 8am and run up to yesterday. They are not live.</p>
+<ul><li>Read the top of the page first. It names the accounts that need attention.</li><li>Tap a name there to open the account.</li><li>Then go through Funds, Results and Creative.</li></ul>
+<h3 id="g-funds">Funds: can the ads keep running?</h3>
+<dl><div><dt class="h">Critical</dt><dd>Ads have stopped or cannot run: out of credit, payment failed, spending limit reached or account disabled.</dd></div>
+<div><dt>Warning</dt><dd>Act soon: low balance, payment due, close to the spending limit, or has funds but is not spending.</dd></div>
+<div><dt>Healthy</dt><dd>Funded and running.</dd></div><div><dt>Inactive</dt><dd>No recent spend.</dd></div>
+<div><dt>Runs out</dt><dd>The day the credit should finish at the current daily spend.</dd></div></dl>
+<p style="margin-top:10px">Tap an account to open it. If the client needs to act, a message is ready to send on WhatsApp. After sending it, tap Mark as on it so the team knows it is handled.</p>
+<h3 id="g-res">Results: is each client getting results at a fair cost?</h3><p>Compares the last 7 days with the 7 days before.</p>
+<dl><div><dt class="h">No results</dt><dd>Spending for 3 days or more with nothing back. Check this first.</dd></div>
+<div><dt class="h">Cost up</dt><dd>Each result costs clearly more than the week before.</dd></div>
+<div><dt class="h">Over target</dt><dd>Costs more than the target set for this client.</dd></div>
+<div><dt>Watch</dt><dd>Cost is rising, but there are too few results to be sure.</dd></div>
+<div><dt>Low volume</dt><dd>Too few results to judge yet.</dd></div>
+<div><dt>Stable, On target, Improving</dt><dd>No action needed.</dd></div>
+<div><dt>Stopped</dt><dd>No spend for more than a week.</dd></div></dl>
+<h3 id="g-ads">Creative: which ads to change?</h3><p>Compares each ad with the client's target, or with the other ads in the same account.</p>
+<dl><div><dt class="h">Cut</dt><dd>Costs far more per result than the others.</dd></div>
+<div><dt class="h">Refresh</dt><dd>Creative fatigue. People have seen it too often, so prepare a new creative.</dd></div>
+<div><dt>Scale</dt><dd>Cheaper results than the others. Consider more budget.</dd></div>
+<div><dt>Keep</dt><dd>Doing its job.</dd></div>
+<div><dt>Testing</dt><dd>Under 3 days old. Leave it running.</dd></div>
+<div><dt>Watch</dt><dd>Fewer than 10 results, too few to judge.</dd></div>
+<div><dt>Starved</dt><dd>Meta gives the budget to other ads, so this one has hardly run.</dd></div></dl>
+<h3>Good to know</h3>
+<ul><li>This page only reads from Meta. Make every change in Ads Manager, and check there before you cut or scale.</li><li>Monthly budget, target cost and Mark as on it are shared. A change shows for the whole team.</li><li>Keep the link and the PIN inside the team.</li></ul>
+</div></dialog>
+<script>(()=>{const d=document.getElementById('gd'),i=document.getElementById('gi');
+document.getElementById('gb').onclick=()=>{d.showModal();const v=document.querySelector('#vw [data-v][aria-pressed=true]')?.dataset.v,h=v&&v!=='funds'&&document.getElementById('g-'+v);i.scrollTop=h?h.offsetTop-14:0};
+document.getElementById('gx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('keydown',e=>e.stopPropagation())})()</script>
 <style>claude-header,.w{padding-left:max(16px,2.2vw,env(safe-area-inset-left));padding-right:max(16px,2.2vw,env(safe-area-inset-right))}body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}#get{background:var(--ink);color:var(--bg);border-color:var(--ink)}@media(max-width:600px){#get{order:9;margin-left:auto;min-height:32px;padding-block:3px}#fresh{order:8;flex:1 1 60%!important;width:auto!important;min-width:0}}#how{position:fixed;inset:auto 12px 12px;z-index:98;max-width:420px;margin:auto;background:var(--top);color:var(--ink);border:1px solid var(--soft);border-radius:12px;padding:16px;display:grid;gap:10px;font-size:15px}#how[hidden]{display:none}</style>
 <div id="how" hidden role="dialog" aria-labelledby="howt"><strong id="howt">Install Adfocus Tower</strong><span id="hows"></span><button id="howx">OK</button></div>
 <script>(()=>{
