@@ -67,9 +67,9 @@ claude-header h1{font-size:15px;font-weight:600;margin-right:4px}#fresh{margin-r
 @container(max-width:1060px){#rd{grid-template-columns:minmax(0,1fr);gap:7px}#rd b{font-size:16px}.g{grid-template-columns:150px minmax(0,1fr) 58px 74px 98px}.c5,.c6{display:none}.c4{display:none}}
 @container(max-width:600px){.g{grid-template-columns:minmax(0,1fr) 54px 62px 94px;column-gap:8px}.st{grid-column:1/-1;order:9;padding-bottom:7px}#pfr{display:block}#rd{padding:4px 0 12px;grid-template-columns:1fr 1fr;gap:8px 14px}#pf{height:150px;width:100%;margin:0}.hs{display:none}}
 </style>
-<div id="vw" class="w"><div class="row" role="group" aria-label="View"><button data-v="funds" aria-pressed="true" data-n="Funds"><kbd aria-hidden="true">1</kbd>Funds<em></em></button><button data-v="res" aria-pressed="false" data-n="Results"><kbd aria-hidden="true">2</kbd>Results<em></em></button><button data-v="ads" aria-pressed="false" data-n="Creative"><kbd aria-hidden="true">3</kbd>Creative<em></em></button></div><span id="vs" class="s" role="status"></span><button id="lr">Load results from Meta</button><button id="rep-b" aria-haspopup="dialog"><kbd>P</kbd><span>Reports</span><em id="rep-n"></em></button><button id="gb" aria-haspopup="dialog" aria-label="Guide"><kbd>?</kbd><span>Guide</span></button></div>
+<div id="vw" class="w"><div class="row" role="group" aria-label="View"><button data-v="funds" aria-pressed="true" data-n="Funds"><kbd aria-hidden="true">1</kbd>Funds<em></em></button><button data-v="res" aria-pressed="false" data-n="Results"><kbd aria-hidden="true">2</kbd>Results<em></em></button><button data-v="ads" aria-pressed="false" data-n="Creative"><kbd aria-hidden="true">3</kbd>Creative<em></em></button></div><button id="one" hidden></button><span id="vs" class="s" role="status"></span><button id="lr">Load results from Meta</button><button id="rep-b" aria-haspopup="dialog"><kbd>P</kbd><span>Reports</span><em id="rep-n"></em></button><button id="gb" aria-haspopup="dialog" aria-label="Guide"><kbd>?</kbd><span>Guide</span></button></div>
 <section id="bd" class="v-funds" aria-label="Accounts">
-<div class="g" id="pfr"><div class="hs"><h3 style="font-size:14.5px">All accounts</h3><p class="s" style="font-size:13px;line-height:1.4">Daily spend, then a 30 day forecast. Hatched is spend that cannot run.</p></div><div class="st"><canvas id="pf" role="img" aria-label="Total daily spend for the last weeks and the next 30 days"></canvas></div><div id="rd"></div></div>
+<div class="g" id="pfr"><div class="hs"><h3 id="pfn" style="font-size:14.5px">All accounts</h3><p class="s" style="font-size:13px;line-height:1.4">Daily spend, then a 30 day forecast. Hatched is spend that cannot run.</p></div><div class="st"><canvas id="pf" role="img" aria-label="Total daily spend for the last weeks and the next 30 days"></canvas></div><div id="rd"></div></div>
 <div class="g" id="hd"></div><div id="rows"></div>
 <div class="w" id="flt"></div></section>
 
@@ -85,6 +85,7 @@ claude-header h1{font-size:15px;font-weight:600;margin-right:4px}#fresh{margin-r
 #mth{margin:0 0 22px;max-width:max(min(100%,600px),calc((100% - 40px)*.5556))}#mth-s{line-height:1.5;max-width:66ch;margin:0 0 8px}#mth-t td:first-child{font-family:Geist,sans-serif;letter-spacing:0;font-size:14px}#mth-t td{white-space:nowrap}#mth-t td:first-child{white-space:normal}
 @media(max-width:820px){#pg{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){#at .p,#mth-t .p{display:none}#perf :is(th,td){padding-left:8px}}
 @media(max-width:820px){#dt{grid-template-columns:minmax(0,1fr)}}
+#one{border-color:var(--hot);min-height:32px;padding-block:3px;gap:10px}#one b{font-weight:500}.one1 :is(#td,#rep-top){display:none}@media(max-width:640px){#one{order:-2;flex:0 1 100%;justify-content:space-between;min-height:40px;margin-bottom:8px}}
 #ft{display:flex;flex-wrap:wrap;gap:6px 18px;padding-block:16px 40px}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--top);color:var(--ink);padding:0;width:min(640px,calc(100vw - 24px));margin-top:12vh;box-shadow:0 24px 70px #0006}dialog::backdrop{background:#0007}
 #q{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:15px 16px;outline:0}#ls{max-height:46vh;overflow:auto;padding:6px}#ls button{width:100%;justify-content:space-between;border:0;background:none;min-height:38px;white-space:normal;text-align:left}#ls [aria-selected=true]{background:color-mix(in srgb,var(--ink) 9%,transparent)}#an{padding:14px 16px;white-space:pre-wrap;border-top:1px solid var(--line);max-height:44vh;overflow:auto;line-height:1.6}
@@ -125,8 +126,8 @@ window.TEAM=(()=>{
   try{if(until>Date.now())kept=JSON.parse(localStorage.getItem('tower-kept')||'{}')||{};for(const k in kept)if(!(Date.now()-kept[k].t<3*DAY))delete kept[k]}catch{kept={}}
   const write=()=>{try{Object.keys(kept).length?localStorage.setItem('tower-kept',JSON.stringify(kept)):localStorage.removeItem('tower-kept')}catch{}};if(!Object.keys(kept).length)write();
   const keep=(k,v)=>{if(session){kept[k]={t:Date.now(),v};write()}return v};
-  /* the sheet is filled by 8am Malaysia time. After that, look again every 6 hours */
-  const fresh=t=>{const n=Date.now(),eight=Math.floor((n-5*6e4)/DAY)*DAY+5*6e4;return t<=n&&t>=eight&&n-t<6*36e5};
+  /* the sheet is filled by 8am Malaysia time. After that credit balances change every hour, so look again after an hour */
+  const fresh=t=>{const n=Date.now(),eight=Math.floor((n-5*6e4)/DAY)*DAY+5*6e4;return t<=n&&t>=eight&&n-t<36e5};
   const age=()=>Math.min(...T4.map(k=>kept[k]?.t||0));
   const forget=()=>{kept={};write();try{localStorage.removeItem('tower-session');localStorage.removeItem('tower-rep')}catch{}for(const d of document.querySelectorAll('dialog[open]'))d.close();const m=document.getElementById('main');if(m&&!m.hidden){m.hidden=true;hid=true}};let hid=false;
   const call=async(what,args)=>{for(;;){if(gate)await gate;const used=session;try{return await send(what,args)}catch(e){if(!/PIN needed/.test(e?.message||e))throw e;if(used===session){forget();await(gate??=ask())}}}};
@@ -234,8 +235,13 @@ function again(){if(!S.date||$('main').hidden)return;const f=document.activeElem
 const COL=[['','urgency','Account'],['st','',''],['n','days','Days left'],['n c4','cut','Runs out'],['n','yday','Last day'],['n c5','pace','5 days vs 4 weeks'],['n c6','mtd','This month'],['n','ask','Health']];
 const SORT={urgency:(a,b)=>rank(a)-rank(b)||b.u-a.u,days:(a,b)=>left(a)-left(b),cut:(a,b)=>(cut(a)||9e15)-(cut(b)||9e15),yday:(a,b)=>spend(b,0)-spend(a,0),pace:(a,b)=>(shift(a)??9)-(shift(b)??9),mtd:(a,b)=>mtd(b)-mtd(a),ask:(a,b)=>rank(a)-rank(b)||left(a)-left(b)};
 const FL={all:['All',()=>true],need:['At risk',r=>rank(r)<3],pre:['Prepaid',r=>pre(r)&&!r.cap],card:['Card',r=>r.card&&!r.nm],ask:['Waiting for credit',r=>!!asked(r)],un:['Not in sheet',r=>r.un]};
-const seen=()=>S.rows.filter(FL[filter][1]).sort(SORT[sort]);
-function show(){$('off').hidden=true;$('main').hidden=false;views();if(['un','ask'].includes(filter)&&!S.rows.some(FL[filter][1]))filter='all';lead();head();table();filters();paint()}
+/* one client on its own in every view. Not remembered after a reload, so nobody opens the page and thinks one client is all there is */
+let only=null;const mine=()=>only?S.rows.filter(r=>r.id===only):S.rows;
+function focus1(id){only=id;$('main').classList.toggle('one1',!!id);const r=S.rows.find(x=>x.id===id);$('one').hidden=!r;if(r){$('one').replaceChildren(el('b','','Only '+r.name),el('span','s','show all'));sel=id;open=view!=='ads';af='all'}
+  $('pfn').textContent=r?r.name:'All accounts';show();if(open&&cur())detail();if(r)scrollTo({top:0})}
+$('one').onclick=()=>focus1(null);
+const seen=()=>only?mine():S.rows.filter(FL[filter][1]).sort(SORT[sort]);
+function show(){if(only&&!S.rows.some(r=>r.id===only))return focus1(null);$('off').hidden=true;$('main').hidden=false;views();if(['un','ask'].includes(filter)&&!S.rows.some(FL[filter][1]))filter='all';lead();head();table();filters();paint()}
 function signals(){
   const o=[],mo=S.date.toLocaleDateString('en-GB',{month:'long'});
   for(const r of S.rows){const a=asked(r),sh=shift(r),q=rank(r),b=+buds[r.id]?.v||0;
@@ -257,18 +263,20 @@ function signals(){
     if(f.length)o.push([r,2e5+f[0][0].now.s,'',f.length===1?`needs new creative for "${tidy(f[0][0].n)}"`:`needs new creative for ${f.length} ads`,'ads']);
     if(k.length)o.push([r,1e5+k[0][0].now.s,'',k.length===1?`has an ad to cut, "${tidy(k[0][0].n)}" at ${RM(cpr(k[0][0].now)||k[0][0].now.s,2)}${k[0][0].now.n?' each':' with no results'}`:`has ${k.length} ads to cut`,'ads'])}
   return o.sort((x,y)=>y[1]-x[1])}
-function lead(){TEAM.counts?.(TEAM.last={funds:S.rows.filter(r=>rank(r)<3).length,res:S.rows.filter(r=>verdict(r)?.hot).length,ads:allAds().filter(x=>['Blocked','Cut','Refresh'].includes(x.j.a)).length});
-  const sg=signals().slice(0,Object.keys(res).length?6:4);$('sg').hidden=!sg.length;$('sg').replaceChildren(...sg.map(([r,,,t,to])=>{const b=el('button','',el('span','',el('b','',r.name),el('span','s',' '+t)));b.onclick=()=>{if(to==='ads'){af=r.name;return go('ads')}if(to!==(view==='res'?'res':undefined))go(to||'funds');if(view==='funds'&&!FL[filter][1](r)){filter='all';filters();table();paint()}pick(r.id,true)};return el('li','',b)}));
+function lead(){TEAM.counts?.(TEAM.last={funds:mine().filter(r=>rank(r)<3).length,res:mine().filter(r=>verdict(r)?.hot).length,ads:allAds().filter(x=>['Blocked','Cut','Refresh'].includes(x.j.a)).length});
+  const sg=signals().filter(x=>!only||x[0].id===only).slice(0,Object.keys(res).length?6:4);$('sg').hidden=!sg.length;$('sg').replaceChildren(...sg.map(([r,,,t,to])=>{const b=el('button','',el('span','',el('b','',r.name),el('span','s',' '+t)));b.onclick=()=>{if(to==='ads'){af=r.name;return go('ads')}if(to!==(view==='res'?'res':undefined))go(to||'funds');if(view==='funds'&&!FL[filter][1](r)){filter='all';filters();table();paint()}pick(r.id,true)};return el('li','',b)}));
   const N=t=>S.rows.filter(r=>health(r)===t).length,z=S.rows.filter(r=>rank(r)<2),nx=S.rows.filter(r=>pre(r)&&!idle(r)&&base(r)>=1).sort((a,b)=>base(a)-base(b))[0],lossy=z.reduce((t,r)=>t+r.u,0),late=gap(today(),S.date)-1;
   let tot=0,av=0;for(const r of S.rows)if(!r.un){tot+=spend(r,0);for(let k=1;k<8;k++)av+=spend(r,-k)/7}
   $('find').textContent=(late>=2?`Spend data is ${late} days late, so check the daily sync first. `:'')+(z.length?`${W(z.length)} ${z.every(r=>r.code===1&&!r.un)?(z.length===1?'account is':'accounts are')+' out of credit':(z.length===1?'account has':'accounts have')+' stopped'}.`:'Every account can run.')+(S.odd?.length?` Check ${S.odd.map(([a,t])=>a+', '+t).join('; ')}.`:'')+(nx&&base(nx)<=AHEAD?` ${nx.name} is next, on ${dm(add(S.date,Math.floor(base(nx))))}.`:'');
   const k=[[`${z.length} critical`,`${N('Warning')} warning, ${N('Healthy')} healthy, ${N('Inactive')} inactive`,z.length],[RM(lossy)+'/day','cannot run right now',lossy],[RM(tot),`spent on ${dm(S.date)}, ${pct(av?tot/av-1:0)} against the 7 days before`]];
   let ln=0,lw=0;for(const r of S.rows){const R=res[r.id];if(R&&LEAD.has(R.m.k)){const o=gap(S.date,day(R.to));R.D.forEach(([,n],i)=>{const a=13-i+o;if(a<7)ln+=n;else if(a<14)lw+=n})}}if(ln||lw)k.push([nf(ln),`leads and enquiries in the last 7 days, ${pct(lw?ln/lw-1:0)} against the 7 before`]);
+  if(only){const r=mine()[0],R=res[r.id],v=verdict(r),b=+buds[r.id]?.v||0,m=mtd(r);$('find').textContent=`${r.name}: ${why(r)}${v&&v.t!=='No spend'?`, results ${v.t.toLowerCase()}`:''}.`;
+    k.splice(0,9,...[[health(r),why(r),rank(r)<2],pre(r)&&!idle(r)?[nf(base(r),base(r)<10&&base(r)>=.05?1:0)+' days','of credit left at the usual spend',left(r)<=S.warn]:null,[RM(m),`spent in ${S.date.toLocaleDateString('en-GB',{month:'long'})}${b?`, budget ${RM(b)}`:''}`,b&&m>b],R?.m.s?[cpr(R.m)?RM(cpr(R.m),2):'none',`per ${one(R.m.k)}, ${nf(R.m.n)} in its last 7 days`,v?.hot]:null].filter(Boolean))}
   $('kp').className=k.length>3?'four':'';$('kp').replaceChildren(...k.map(([a,b,h])=>el('div','',el('b','m'+(h?' h':''),a),el('span','s',b))))}
 function head(){if(view!=='funds')return headV();$('hd').replaceChildren(...COL.map(([c,k,t])=>{const d=el('div',c);if(!k)return d;const b=el('button','',t);b.setAttribute('aria-pressed',sort===k);b.onclick=()=>{sort=k;head();table();paint()};d.append(b);return d}))}
-function filters(){if(view!=='funds')return filtersV();$('flt').replaceChildren(...Object.entries(FL).filter(([k,[,f]])=>!['un','ask'].includes(k)||k===filter||S.rows.some(f)).map(([k,[t,f]])=>{const b=el('button','',t+' ',el('span','m',String(S.rows.filter(f).length)));b.setAttribute('aria-pressed',filter===k);b.onclick=()=>{filter=k;filters();table();paint()};return b}),...(window.TEAM?[]:[(()=>{const b=el('button','','Find accounts missing from the sheet');b.id='scan';b.onclick=scan;return b})()]),...(Object.keys(tops).length?[(()=>{const b=el('button','','Clear planned top-ups');b.onclick=()=>{tops={};edited={};show();if(open&&cur())detail()};return b})()]:[]))}
+function filters(){if(view!=='funds')return filtersV();if(only)return $('flt').replaceChildren();$('flt').replaceChildren(...Object.entries(FL).filter(([k,[,f]])=>!['un','ask'].includes(k)||k===filter||S.rows.some(f)).map(([k,[t,f]])=>{const b=el('button','',t+' ',el('span','m',String(S.rows.filter(f).length)));b.setAttribute('aria-pressed',filter===k);b.onclick=()=>{filter=k;filters();table();paint()};return b}),...(window.TEAM?[]:[(()=>{const b=el('button','','Find accounts missing from the sheet');b.id='scan';b.onclick=scan;return b})()]),...(Object.keys(tops).length?[(()=>{const b=el('button','','Clear planned top-ups');b.onclick=()=>{tops={};edited={};show();if(open&&cur())detail()};return b})()]:[]))}
 let strips=[];
-function table(){if(view!=='funds')return tableV();
+function table(){if(view!=='funds'){tableV();if(only&&!$('rows').children.length){const p=el('p','s',view==='ads'?'No ads running for this client.':'No spend in the last 30 days, so there are no results to show.');p.id='none';$('rows').append(p)}return}
   const rs=seen();$('dt').hidden=true;document.body.append($('dt'));strips=[];
   $('rows').replaceChildren(...rs.map(r=>{
     const q=rank(r),dot=el('span','k '+(q<2?'z':q===2?'l':q===5?'':'o')),a=el('button','a',dot,el('span','',r.name)),c=el('canvas'),g=el('div','g r',el('div','',a),el('div','st',c));
@@ -434,16 +442,16 @@ async function results(force){
     busyR=false;show();if(fail)say(`${fail} ${fail===1?'account':'accounts'} did not answer, load again`)}catch(e){say(mErr(e))}busyR=false;b.disabled=false;b.textContent='Reload results'}
 /* ---------- the two views ---------- */
 function views(){if(window.TEAM)$('lr').hidden=true;$('bd').className='v-'+view;for(const b of $('vw').querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===view);const R=Object.values(res);if(!busyR){$('lr').textContent=R.some(x=>x.src!=='sheet')?'Reload results':R.length?'Read live from Meta':'Load results from Meta';$('vs').textContent=R.length?`Results read ${new Date(Math.max(...R.map(x=>x.at))).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true})}`:''}}
-function go(v){if(view!==v){view=v;try{localStorage.setItem('tower-view',v)}catch{}if(v==='ads'){open=false}hk=null}views();head();filters();table();paint();if(open&&cur()&&v!=='ads'){detail();[...$('rows').children].find(g=>g.dataset?.id===sel)?.scrollIntoView({block:'nearest'})}}
+function go(v){if(view!==v){view=v;try{localStorage.setItem('tower-view',v)}catch{}if(v==='ads'){open=false}else if(only){sel=only;open=true}hk=null}views();head();filters();table();paint();if(open&&cur()&&v!=='ads'){detail();[...$('rows').children].find(g=>g.dataset?.id===sel)?.scrollIntoView({block:'nearest'})}}
 for(const b of $('vw').querySelectorAll('[data-v]'))b.onclick=()=>{if(b.dataset.v==='ads')af='all';go(b.dataset.v)};$('lr').onclick=()=>results(true);
 const RC=[['','sev','Account'],['st','','Results a day, 2 weeks'],['wy c0','','What changed'],['n','n','Results'],['n c7','dn','Change'],['n','c','Cost each'],['n c8','dc','Change'],['n c7','ctr','CTR'],['n c7','f','Freq.'],['n','sev','Status']],
   AC=[['','name','Ad'],['n c7','age','Day'],['n c8','s','Spend, 7d'],['n c8','n','Results'],['n','c','Cost each'],['n c8','x','Against'],['n c7','ctr','CTR'],['n c7','f','Freq.'],['n','act','Action']];
 function headV(){const C=view==='res'?RC:AC,cur=view==='res'?rs1:as1;$('hd').replaceChildren(...C.map(([c,k,t])=>{const d=el('div',c);if(!k){d.append(el('span','s',t));d.firstChild.style.fontSize='13px';return d}const b=el('button','',t);b.setAttribute('aria-pressed',cur===k);b.onclick=()=>{if(view==='res')rs1=k;else as1=k;head();table();paint()};d.append(b);return d}))}
 const rel=(a,b)=>b?a/b-1:null;
-const seenR=()=>{const g={sev:r=>verdict(r)?.q??9,n:r=>-(res[r.id]?.m.n??-1),dn:r=>rel(res[r.id]?.m.n,res[r.id]?.m.wn)??9,c:r=>-(cpr(res[r.id]?.m)??-1),dc:r=>-(verdict(r)?.d??-9),ctr:r=>res[r.id]?.m.c??99,f:r=>-(res[r.id]?.m.f??-1)}[rs1];return S.rows.filter(r=>res[r.id]||no[r.id]&&r.off<=30).sort((a,b)=>g(a)-g(b)||(res[b.id]?.m.s||0)-(res[a.id]?.m.s||0))};
-const allAds=()=>S.rows.flatMap(r=>{const R=res[r.id];return R?[...R.ads.filter(isOn).map(a=>({r,R,a,j:judge(a,R,r)})),...R.bad.map(b=>({r,R,a:{id:b.id,n:b.n,k:R.m.k,now:{s:0,n:0,c:0,f:0},was:{}},j:{a:'Blocked',q:0,why:b.why[0].toUpperCase()+b.why.slice(1),age:null}}))]:[]});
+const seenR=()=>{const g={sev:r=>verdict(r)?.q??9,n:r=>-(res[r.id]?.m.n??-1),dn:r=>rel(res[r.id]?.m.n,res[r.id]?.m.wn)??9,c:r=>-(cpr(res[r.id]?.m)??-1),dc:r=>-(verdict(r)?.d??-9),ctr:r=>res[r.id]?.m.c??99,f:r=>-(res[r.id]?.m.f??-1)}[rs1];return mine().filter(r=>res[r.id]||no[r.id]&&r.off<=30).sort((a,b)=>g(a)-g(b)||(res[b.id]?.m.s||0)-(res[a.id]?.m.s||0))};
+const allAds=()=>mine().flatMap(r=>{const R=res[r.id];return R?[...R.ads.filter(isOn).map(a=>({r,R,a,j:judge(a,R,r)})),...R.bad.map(b=>({r,R,a:{id:b.id,n:b.n,k:R.m.k,now:{s:0,n:0,c:0,f:0},was:{}},j:{a:'Blocked',q:0,why:b.why[0].toUpperCase()+b.why.slice(1),age:null}}))]:[]});
 function filtersV(){
-  if(view==='res'){const N={};for(const r of S.rows){const v=verdict(r);if(v)N[v.t]=(N[v.t]||0)+1}$('flt').replaceChildren(el('span','s',Object.entries(N).map(([k,n])=>`${n} ${k.toLowerCase()}`).join(', ')),el('span','s','Each account counts its main result only'));$('flt').firstChild.style.margin=0;return}
+  if(view==='res'){const N={};for(const r of mine()){const v=verdict(r);if(v)N[v.t]=(N[v.t]||0)+1}$('flt').replaceChildren(el('span','s',Object.entries(N).map(([k,n])=>`${n} ${k.toLowerCase()}`).join(', ')),el('span','s','Each account counts its main result only'));$('flt').firstChild.style.margin=0;return}
   const A=allAds(),C=['Blocked','Cut','Refresh','Scale','Starved','Watch','Testing','Keep'].filter(k=>A.some(x=>x.j.a===k)),O=[...new Set(A.map(x=>x.r.name))];if(af!=='all'&&!C.includes(af)&&!O.includes(af))af='all';
   const b=(k,t,n)=>{const e=el('button','',t+' ',el('span','m',String(n)));e.setAttribute('aria-pressed',af===k);e.onclick=()=>{af=k;filters();table()};return e};
   $('flt').replaceChildren(...(A.length?[b('all','All ads',A.length),...C.map(k=>b(k,k,A.filter(x=>x.j.a===k).length)),...(O.includes(af)?[b(af,af,A.filter(x=>x.r.name===af).length)]:[])]:[]))}
@@ -529,8 +537,8 @@ const board=()=>S.rows.map(r=>[r.name,'health '+health(r).toLowerCase(),why(r)+(
 
 /* ---------- command bar ---------- */
 let ix=0,items=[],busy=false;
-const goto=r=>[r.name,asked(r)?'waiting for credit':health(r).toLowerCase(),()=>{if(!FL[filter][1](r)){filter='all';filters();table();paint()}pick(r.id,true)}];
-const CMD=()=>[...S.rows.filter(r=>rank(r)<3).sort(SORT.urgency).map(goto),
+const goto=r=>[r.name,asked(r)?'waiting for credit':health(r).toLowerCase(),()=>focus1(r.id)];
+const CMD=()=>[...(only?[['Show all clients','',()=>focus1(null)]]:[]),...S.rows.filter(r=>rank(r)<3).sort(SORT.urgency).map(goto),
   ['Refresh from the sheet','',()=>load(true)],['Make a client report','',()=>document.getElementById('rep-b').click()],...(window.TEAM?[]:[['Find accounts missing from the sheet','',scan]]),['Show accounts at risk','',()=>{filter='need';go('funds')}],['Show results by client','',()=>go('res')],['Show creative to scale, refresh or cut','',()=>go('ads')],...(window.TEAM?[]:[['Load results from Meta','',()=>results(true)]]),['Copy today\'s list','',()=>copy(todo(),$('fresh'),'Today\'s list copied')],
   
   ['Copy the board for Sheets','',()=>copy(['Account\tStatus\tUsable RM\tUsual daily RM\tDays left\tRuns out\tThis month RM',...seen().map(r=>[r.name,health(r),pre(r)?r.use.toFixed(2):'',r.u.toFixed(2),pre(r)?base(r).toFixed(1):'',cut(r)?iso(cut(r)):'',mtd(r).toFixed(2)].join('\t'))].join('\n'),$('fresh'),'Board copied, ready to paste')],
@@ -548,10 +556,11 @@ $('q').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault
 addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();return bar()}
   if($('dg').open||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){if(e.key==='Escape')e.target.blur?.();return}
-  const k=e.key.toLowerCase(),rs=view==='res'?seenR():seen(),i=rs.findIndex(r=>r.id===sel);if(!rs.length)return;
-  if('123'.includes(k)){return go(['funds','res','ads'][k-1])}if(view==='ads'&&k!=='/')return;
-  if(k==='/'){e.preventDefault();bar()}else if(k==='j'||k==='arrowdown'){e.preventDefault();pick(rs[Math.min(rs.length-1,i+1)].id)}else if(k==='k'||k==='arrowup'){e.preventDefault();pick(rs[Math.max(0,i-1)].id)}
-  else if(k==='enter'&&sel&&!e.target.closest('button,a')){pick(sel,!open)}else if(k==='escape'&&open)pick(sel,false)
+  const k=e.key.toLowerCase(),rs=view==='res'?seenR():seen(),i=rs.findIndex(r=>r.id===sel);if(!rs.length&&!only)return;
+  if('123'.includes(k)){return go(['funds','res','ads'][k-1])}if(view==='ads'&&k!=='/'&&!(k==='escape'&&only))return;
+  if(k==='/'){e.preventDefault();bar()}else if(k==='j'||k==='arrowdown'){e.preventDefault();if(rs.length)pick(rs[Math.min(rs.length-1,i+1)].id)}else if(k==='k'||k==='arrowup'){e.preventDefault();if(rs.length)pick(rs[Math.max(0,i-1)].id)}
+  else if(k==='enter'&&sel&&!e.target.closest('button,a')){pick(sel,!open)}else if(k==='escape'&&only)focus1(null)
+  else if(k==='escape'&&open)pick(sel,false)
   else if(k==='c'&&sel&&view==='res'){pick(sel,true);if(!$('cu').hidden)$('cu').click()}else if(k==='c'&&sel&&(pre(cur())&&!cur().cap||cur().bad)){pick(sel,true);$('cp').click()}});
 
 /* ---------- drawing ---------- */
@@ -569,7 +578,7 @@ function strip({r,c,yc}){
     else if(lost(r,k)){g.fillStyle=p;g.fillRect(x,h-2-lh,cw,lh)}else if(runs(r,k)){g.fillStyle=P.fut;g.fillRect(x,h-2-fh,bw,fh)}else{g.fillStyle=P.line;g.fillRect(x,h-3,bw,1)}}
   if(pre(r)&&!idle(r)&&left(r)>=1&&left(r)<AHEAD){g.fillStyle=P.hot;g.fillRect(xOf(Math.floor(left(r))+1,w)-1,0,2,h)}
   cross(g,w,h);yc.textContent=hk==null||hk<=0?RM(spend(r,hk??0)):lost(r,hk)?(r.off0?'off':r.bad?'unpaid':r.cap||halt(r)?'at limit':'no funds'):runs(r,hk)?'~'+RM(pace(r)):'idle'}
-const sums=k=>{let a=0,b=0;for(const r of S.rows){if(k<=0){a+=spend(r,k);if((pre(r)&&!idle(r)||r.bad||r.off0||halt(r))&&r.last&&add(S.date,k)>r.last)b+=r.u}else if(lost(r,k))b+=r.u;else if(runs(r,k))a+=pace(r)}return[a,b]};
+const sums=k=>{let a=0,b=0;for(const r of mine()){if(k<=0){a+=spend(r,k);if((pre(r)&&!idle(r)||r.bad||r.off0||halt(r))&&r.last&&add(S.date,k)>r.last)b+=r.u}else if(lost(r,k))b+=r.u;else if(runs(r,k))a+=pace(r)}return[a,b]};
 const gut=()=>parseFloat(getComputedStyle($('pf')).marginLeft)<0?50:0;
 function all(){if(view!=='funds')return;
   const G=gut();back=$('pf').clientWidth-G<430?21:45;const o=ctx($('pf'));if(!o)return;const{g,w,h,p}=o,X=k=>G+xOf(k,w-G),B=h-22,cw=(w-G)/span(),bw=Math.max(1.4,cw-1.6),v=[];for(let k=1-back;k<=AHEAD;k++)v.push([k,...sums(k)]);
@@ -580,7 +589,7 @@ function all(){if(view!=='funds')return;
   g.fillStyle=P.line;g.fillRect(G,B,w-G,1);g.fillStyle=P.soft;g.textAlign='center';let lx=-99;const nx=X(1);for(const [k] of v){const d=add(S.date,k),x=X(k+.5);if(d.getDay()===1&&x-lx>62&&x>G+20&&x<w-24&&Math.abs(x-nx)>50){g.fillText(dm(d),x,h-8);lx=x}}
   g.fillStyle=P.ink;g.fillText('today',nx,h-8);cross(g,w,B,G)}
 function read(){if(view!=='funds')return;
-  const k=hk??1,[a,b]=sums(k),d=add(S.date,k),n=S.rows.filter(r=>k>0?lost(r,k):(pre(r)&&!idle(r)||r.bad||r.off0||halt(r))&&r.last&&d>r.last).length,it=(t,v,h)=>el('div','',el('span','s',t),el('b','m'+(h?' h':''),v));let L=0;for(let i=1;i<=(k>0?k:0);i++)L+=sums(i)[1];
+  const k=hk??1,[a,b]=sums(k),d=add(S.date,k),n=mine().filter(r=>k>0?lost(r,k):(pre(r)&&!idle(r)||r.bad||r.off0||halt(r))&&r.last&&d>r.last).length,it=(t,v,h)=>el('div','',el('span','s',t),el('b','m'+(h?' h':''),v));let L=0;for(let i=1;i<=(k>0?k:0);i++)L+=sums(i)[1];
   const hy=$('hd').children[4]?.firstChild;if(hy)hy.textContent=hk==null?'Last day':dm(d);
   $('rd').replaceChildren(it(k<=0?'Actual':Object.keys(tops).length?'Forecast with your plan':gap(d,today())===0?'Today, forecast':'Forecast',wd(d)),it(k>0?'can run':'spent',RM(a)),it(n?`cannot run, ${n} ${n===1?'account':'accounts'}`:'cannot run',RM(b),b),k>0?it('spend lost by then',RM(L),L):it('of a possible',RM(a+b)))}
 const point=e=>{const c=e.target.closest?.('canvas');if(!c)return;const b=c.getBoundingClientRect(),G=c===$('pf')?gut():0,k=Math.max(1-back,Math.min(AHEAD,Math.floor((e.clientX-b.left-G)/(b.width-G)*span())+1-back));if(k!==hk){hk=k;paint()}};
@@ -596,6 +605,7 @@ $('refresh').onclick=()=>load(true);TEAM.load=()=>load(true);
 const ro=new ResizeObserver(paint);ro.observe($('bd'));const re=()=>{pal();paint()},mo=new MutationObserver(re);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',re);document.fonts?.ready.then(paint);
 pal();
 const start=d=>{if(d?.v===2){({sel,open,tops,edited,filter,sort}=d)}load().then(()=>{if(open&&cur())detail();memory();TEAM.check()})};
+if(window.TEAM)TEAM.only=()=>only;
 window.claude?.hot?.snapshot?.(()=>({v:2,sel,open,tops,edited,filter,sort}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
@@ -610,7 +620,7 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
 @media(max-width:640px){#gd dl div{grid-template-columns:92px minmax(0,1fr)}}
 </style>
 <dialog id="gd" aria-labelledby="gt"><header><h2 id="gt">Guide</h2><button id="gx">Close</button></header><div id="gi" tabindex="0" role="region" aria-label="Guide text">
-<h3>Every morning</h3><p>Numbers update by about 8am and run up to yesterday. They are not live. The page opens with the last numbers it read, then looks for new ones after 8am and every 6 hours. Tap Refresh to check now.</p>
+<h3>Every morning</h3><p>Spend, results and creative update by about 8am and run up to yesterday. Credit balances are read again every hour from 9am to 10pm, so a top-up shows the same day. The page looks for new numbers every hour. Tap Refresh to check now.</p>
 <ul><li>Read the top of the page first. It names the accounts that need attention.</li><li>Tap a name there to open the account.</li><li>Then go through Funds, Results and Creative. The orange number on each tab is how many need a look.</li></ul>
 <h3 id="g-funds">Funds: can the ads keep running?</h3>
 <dl><div><dt class="h">Critical</dt><dd>Ads have stopped or cannot run: out of credit, payment failed, spending limit reached or account disabled.</dd></div>
@@ -636,7 +646,7 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
 <div><dt>Starved</dt><dd>Meta gives the budget to other ads, so this one has hardly run.</dd></div></dl>
 <h3>Reports: the text you send to a client</h3><p>Tap Reports, pick the client and the dates, then choose one block for each campaign, ad set or ad. Untick what the client does not need, then tap Copy report. You can edit the text first. It has about the last 2 months, up to yesterday.</p><p>The Schedule at the top lists every client that already has a report day. Check it before you set a new one. Each client can only have one.</p><p>Set a Report day to be reminded. On that day the client shows as due for the whole team until someone copies the report or marks it as sent. Add phone reminder puts it in your own Google Calendar.</p>
 <h3>Good to know</h3>
-<ul><li>This page only reads from Meta. Make every change in Ads Manager, and check there before you cut or scale.</li><li>Monthly budget, target cost and Mark as on it are shared. A change shows for the whole team.</li><li>Shortcuts: <kbd>/</kbd> finds any account or command, <kbd>J</kbd> and <kbd>K</kbd> move down and up the list, <kbd>↵</kbd> opens or closes an account. <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch views, <kbd>R</kbd> refreshes, <kbd>P</kbd> opens Reports and <kbd>?</kbd> opens this guide. On a phone, use <kbd>/</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>↵</kbd> in the bottom bar.</li><li>Keep the link and the PIN inside the team.</li></ul>
+<ul><li>This page only reads from Meta. Make every change in Ads Manager, and check there before you cut or scale.</li><li>Monthly budget, target cost and Mark as on it are shared. A change shows for the whole team.</li><li>To see one client only, tap <kbd>/</kbd> and pick the name. Funds, Results and Creative then show just that client until you tap Show all.</li><li>Shortcuts: <kbd>/</kbd> picks a client or runs a command, <kbd>Esc</kbd> shows all clients again, <kbd>J</kbd> and <kbd>K</kbd> move down and up the list, <kbd>↵</kbd> opens or closes an account. <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch views, <kbd>R</kbd> refreshes, <kbd>P</kbd> opens Reports and <kbd>?</kbd> opens this guide. On a phone, use <kbd>/</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>↵</kbd> in the bottom bar.</li><li>Keep the link and the PIN inside the team.</li></ul>
 </div></dialog>
 <script>(()=>{const d=document.getElementById('gd'),i=document.getElementById('gi');
 document.getElementById('gb').onclick=()=>{d.showModal();const v=document.querySelector('#vw [data-v][aria-pressed=true]')?.dataset.v,h=v&&v!=='funds'&&document.getElementById('g-'+v);i.scrollTop=h?h.offsetTop-14:0};
@@ -736,7 +746,7 @@ function dates(p){const t=new Date(),y=day(R.to<iso(add(t,-1))?R.to:iso(add(t,-1
   $('a').value=iso(a);$('b2').value=iso(b);for(const x of $('p').children)x.setAttribute('aria-pressed',x.dataset.p===p);draw()}
 async function open(id){C=list.find(c=>c.id===id)||list[0];mem.last=C.id;save();book();$('c').value=C.id;$('l').value=own().l||'s';$('g').value=own().g||(C.lang==='CN'?'CN':'EN');sched();R=null;$('k').replaceChildren();$('t').value='';say('Reading '+C.name);const me=C;
   try{const r=data[C.id]??=await TEAM.ask('report',{id:C.id});if(C!==me)return;R=r;$('a').min=$('b2').min=Object.keys(R.days).sort()[0]||'';$('a').max=$('b2').max=R.to;dates('w')}catch(e){if(C===me)say('The report did not load. '+(e.message||'Try again.'))}}
-document.getElementById('rep-b').onclick=async()=>{D.showModal();if(list&&Date.now()-list.at<36e5)return;say('Reading the client list');try{const L=await TEAM.ask('reports');data={};list=L.sort((x,y)=>x.name.localeCompare(y.name));list.at=Date.now();if(!L.length)return say('No report data yet. It is collected every morning at about 5am.');$('c').replaceChildren(...L.map(c=>el('option',{value:c.id,textContent:c.name})));open(mem.last)}catch(e){say('The client list did not load. '+(e.message||'Try again.'))}};
+document.getElementById('rep-b').onclick=async()=>{D.showModal();const one=()=>{const w=TEAM.only?.();return list?.some(c=>c.id===w)?w:null};if(list&&Date.now()-list.at<36e5){if(one()&&one()!==C?.id)open(one());return}say('Reading the client list');try{const L=await TEAM.ask('reports');data={};list=L.sort((x,y)=>x.name.localeCompare(y.name));list.at=Date.now();if(!L.length)return say('No report data yet. It is collected every morning at about 5am.');$('c').replaceChildren(...L.map(c=>el('option',{value:c.id,textContent:c.name})));open(one()||mem.last)}catch(e){say('The client list did not load. '+(e.message||'Try again.'))}};
 $('c').onchange=()=>open($('c').value);$('l').onchange=()=>{own().l=$('l').value;save();draw()};$('g').onchange=()=>{own().g=$('g').value;save();draw()};
 for(const i of['a','b2'])$(i).onchange=()=>{for(const x of $('p').children)x.setAttribute('aria-pressed',false);draw()};for(const x of $('p').children)x.onclick=()=>dates(x.dataset.p);
 $('y').onclick=async()=>{const t=$('t');if(!t.value)return;try{await navigator.clipboard.writeText(t.value)}catch{t.focus();t.select();if(!document.execCommand('copy'))return say('Select the text and copy it.')}say('Copied. Paste it to the client.');if(plan[C.id]&&dueOn(plan[C.id])&&!sent(C.id))mark(iso(new Date()))};
