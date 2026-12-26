@@ -269,7 +269,7 @@ function lead(){TEAM.counts?.(TEAM.last={funds:mine().filter(r=>rank(r)<3).lengt
   let tot=0,av=0;for(const r of S.rows)if(!r.un){tot+=spend(r,0);for(let k=1;k<8;k++)av+=spend(r,-k)/7}
   $('find').textContent=(late>=2?`Spend data is ${late} days late, so check the daily sync first. `:'')+(z.length?`${W(z.length)} ${z.every(r=>r.code===1&&!r.un)?(z.length===1?'account is':'accounts are')+' out of credit':(z.length===1?'account has':'accounts have')+' stopped'}.`:'Every account can run.')+(S.odd?.length?` Check ${S.odd.map(([a,t])=>a+', '+t).join('; ')}.`:'')+(nx&&base(nx)<=AHEAD?` ${nx.name} is next, on ${dm(add(S.date,Math.floor(base(nx))))}.`:'');
   const k=[[`${z.length} critical`,`${N('Warning')} warning, ${N('Healthy')} healthy, ${N('Inactive')} inactive`,z.length],[RM(lossy)+'/day','cannot run right now',lossy],[RM(tot),`spent on ${dm(S.date)}, ${pct(av?tot/av-1:0)} against the 7 days before`]];
-  let ln=0,lw=0;for(const r of S.rows){const R=res[r.id];if(R&&LEAD.has(R.m.k)){const o=gap(S.date,day(R.to));R.D.forEach(([,n],i)=>{const a=13-i+o;if(a<7)ln+=n;else if(a<14)lw+=n})}}if(ln||lw)k.push([nf(ln),`leads and enquiries in the last 7 days, ${pct(lw?ln/lw-1:0)} against the 7 before`]);
+  let ln=0,lw=0;for(const r of S.rows){const R=res[r.id];if(R&&LEAD.has(R.m.k)&&R.m.k!=='applicants'){const o=gap(S.date,day(R.to));R.D.forEach(([,n],i)=>{const a=13-i+o;if(a<7)ln+=n;else if(a<14)lw+=n})}}if(ln||lw)k.push([nf(ln),`leads and enquiries in the last 7 days, ${pct(lw?ln/lw-1:0)} against the 7 before`]);
   if(only){const r=mine()[0],R=res[r.id],v=verdict(r),b=+buds[r.id]?.v||0,m=mtd(r);$('find').textContent=`${r.name}: ${why(r)}${v&&v.t!=='No spend'?`, results ${v.t.toLowerCase()}`:''}.`;
     k.splice(0,9,...[[health(r),why(r),rank(r)<2],pre(r)&&!idle(r)?[nf(base(r),base(r)<10&&base(r)>=.05?1:0)+' days','of credit left at the usual spend',left(r)<=S.warn]:null,[RM(m),`spent in ${S.date.toLocaleDateString('en-GB',{month:'long'})}${b?`, budget ${RM(b)}`:''}`,b&&m>b],R?.m.s?[cpr(R.m)?RM(cpr(R.m),2):'none',`per ${one(R.m.k)}, ${nf(R.m.n)} in its last 7 days`,v?.hot]:null].filter(Boolean))}
   $('kp').className=k.length>3?'four':'';$('kp').replaceChildren(...k.map(([a,b,h])=>el('div','',el('b','m'+(h?' h':''),a),el('span','s',b))))}
@@ -372,8 +372,10 @@ async function scan(){
   }catch(e){f.textContent=mErr(e);if(b)b.disabled=false}}
 
 /* ---------- results and creative, straight from Meta ---------- */
-const LEAD=new Set(['leads','enquiries','sales']);
-const kind=t=>/messag|conversation/i.test(t)?'enquiries':/lead/i.test(t)?'leads':/purchase|sale/i.test(t)?'sales':/profile.visit/i.test(t)?'profile visits':/page.visit/i.test(t)?'page visits':/interaction|engagement/i.test(t)?'interactions':/recall/i.test(t)?'recalls':/like|follow/i.test(t)?'followers':/thruplay|view/i.test(t)?'views':'results';
+const LEAD=new Set(['leads','enquiries','sales','applicants']);
+/* the sheet's script marks ads from hiring campaigns, so job seekers are never compared with customers */
+const HIRE=/hiring|recruit|vacanc|jawatan|招聘/i;
+const kind=t=>/^hiring:/.test(t)?'applicants':/messag|conversation/i.test(t)?'enquiries':/lead/i.test(t)?'leads':/purchase|sale/i.test(t)?'sales':/profile.visit/i.test(t)?'profile visits':/page.visit/i.test(t)?'page visits':/interaction|engagement/i.test(t)?'interactions':/recall/i.test(t)?'recalls':/like|follow/i.test(t)?'followers':/thruplay|view/i.test(t)?'views':'results';
 const one=k=>k==='enquiries'?'enquiry':k.replace(/s$/,''),an=k=>(/^[aeiou]/.test(k)?'an ':'a ')+one(k),tidy=n=>n.replace(/^\[(engagement|leads?( gen)?|traffic|awareness|reach|sales|conversion)\]\s*/i,'')||n,cpr=x=>x&&x.n?x.s/x.n:null;
 const typeOf=x=>x.cost_per_result?.conversion_type||String(x.cost_per_result?.value??'').match(/\((.+)\)$/)?.[1]||'';
 const got=x=>num(x.results?.values?.[0]?.value)||0;
@@ -420,7 +422,16 @@ function judge(a,R,r){
   if(age<3)return out('Testing',6,`Day ${age} of the test, decide from day 3 to 5`);
   if(N.s<5&&R.ads.some(o=>o.id!==a.id&&isOn(o)&&o.now.s>=20))return out('Starved',4,`Only ${RM(N.s,2)} in 7 days, Meta gives the budget to other ads`);
   if(!LEAD.has(a.k))return out('Keep',7,`${each.replace('each',an(a.k))}${B?`, against ${RM(B.c,2)} ${B.by}`:''}`);
-  if(B){const z=odds(N.n,N.s,B.c,B.n),v=`${each}, against ${RM(B.c,2)} ${B.by==='your target'?'as your target':B.by}`;if(z<=-1.28&&(!c||x>=1.4))return out('Cut',1,v);if(z>=1.28&&N.n>=10&&x<=.8)return out('Scale',3,v);if(N.n<10)return out('Watch',5,`${v}. Only ${N.n} ${N.n===1?one(a.k):a.k}, too few to judge`);return out('Keep',7,v)}
+  if(B){const z=odds(N.n,N.s,B.c,B.n),v=`${each}, against ${RM(B.c,2)} ${B.by==='your target'?'as your target':B.by}`;if(z<=-1.28&&(!c||x>=1.4)){
+      /* a new ad gets 5 full days, and an account's only ad is never cut before there is another */
+      if(age<=5)return out('Testing',6,`Day ${age}, so give it 5 days first. So far ${v}`);
+      if(!R.ads.some(o=>o.id!==a.id&&isOn(o)&&o.k===a.k&&o.now.s>=5))return out('Refresh',2,`${v}. It is the only ad running, so add a new creative before turning this one off`);
+      return out('Cut',1,v)}
+    if(z>=1.28&&N.n>=10&&x<=.8){
+      /* a good ad is worth more budget only when the account can pay for it */
+      const b=+buds[r.id]?.v||0;if(rank(r)<3)return out('Hold',3,`Good ad, ${v}. The account is ${rank(r)<2?'stopped':'low on credit'}, so sort that out before adding budget`);
+      if(b&&monthEnd(r)>b*1.05)return out('Hold',3,`Good ad, ${v}. The account is ${mtd(r)>b?`already ${RM(mtd(r)-b)} over`:`heading for ${RM(monthEnd(r))} against`} its ${RM(b)} monthly budget`);
+      return out('Scale',3,v)}if(N.n<10)return out('Watch',5,`${v}. Only ${N.n} ${N.n===1?one(a.k):a.k}, too few to judge`);return out('Keep',7,v)}
   return N.n<10?out('Watch',5,`${each}. Too few ${a.k} to judge`):out('Keep',7,`${each}, no other ad to compare with`)}
 const story=r=>{const R=res[r.id],v=verdict(r);return R?`results ${R.to}: ${v.t}, ${v.say}${R.ended?', its ad sets have reached their end date':''}; ads: `+R.ads.filter(isOn).map(a=>[a,judge(a,R,r)]).sort((x,y)=>x[1].q-y[1].q).slice(0,8).map(([a,j])=>`"${tidy(a.n)}" ${j.a} (${j.why})`).join(', ')+(R.bad.length?`; blocked ads: ${R.bad.map(b=>`"${b.n}" ${b.why}`).join(', ')}`:''):''};
 /* ---------- reading ---------- */
@@ -452,7 +463,7 @@ const seenR=()=>{const g={sev:r=>verdict(r)?.q??9,n:r=>-(res[r.id]?.m.n??-1),dn:
 const allAds=()=>mine().flatMap(r=>{const R=res[r.id];return R?[...R.ads.filter(isOn).map(a=>({r,R,a,j:judge(a,R,r)})),...R.bad.map(b=>({r,R,a:{id:b.id,n:b.n,k:R.m.k,now:{s:0,n:0,c:0,f:0},was:{}},j:{a:'Blocked',q:0,why:b.why[0].toUpperCase()+b.why.slice(1),age:null}}))]:[]});
 function filtersV(){
   if(view==='res'){const N={};for(const r of mine()){const v=verdict(r);if(v)N[v.t]=(N[v.t]||0)+1}$('flt').replaceChildren(el('span','s',Object.entries(N).map(([k,n])=>`${n} ${k.toLowerCase()}`).join(', ')),el('span','s','Each account counts its main result only'));$('flt').firstChild.style.margin=0;return}
-  const A=allAds(),C=['Blocked','Cut','Refresh','Scale','Starved','Watch','Testing','Keep'].filter(k=>A.some(x=>x.j.a===k)),O=[...new Set(A.map(x=>x.r.name))];if(af!=='all'&&!C.includes(af)&&!O.includes(af))af='all';
+  const A=allAds(),C=['Blocked','Cut','Refresh','Scale','Hold','Starved','Watch','Testing','Keep'].filter(k=>A.some(x=>x.j.a===k)),O=[...new Set(A.map(x=>x.r.name))];if(af!=='all'&&!C.includes(af)&&!O.includes(af))af='all';
   const b=(k,t,n)=>{const e=el('button','',t+' ',el('span','m',String(n)));e.setAttribute('aria-pressed',af===k);e.onclick=()=>{af=k;filters();table()};return e};
   $('flt').replaceChildren(...(A.length?[b('all','All ads',A.length),...C.map(k=>b(k,k,A.filter(x=>x.j.a===k).length)),...(O.includes(af)?[b(af,af,A.filter(x=>x.r.name===af).length)]:[])]:[]))}
 function tableV(){
@@ -495,7 +506,7 @@ function monthly(R,r){
   const to=day(R.to),end=gap(S.date,to)<=2?to:S.date,first=(d,n)=>new Date(d.getFullYear(),d.getMonth()+n,1),last=(d,n)=>new Date(d.getFullYear(),d.getMonth()+n+1,0),nm=d=>d.toLocaleDateString('en-GB',{month:'short'});
   /* in the first 3 days there is too little to compare, so it stays on the month that just ended */
   const old=end.getDate()<=3,A=first(end,old?-1:0),whole=old||end.getDate()===last(end,0).getDate(),a1=whole?last(A,0):end,B=first(A,-1),b2=last(B,0),b1=whole||end.getDate()>b2.getDate()?b2:new Date(B.getFullYear(),B.getMonth(),end.getDate());
-  const sum=(x,y)=>{const o={s:0,k:{}},f=iso(x),t=iso(y);for(const d in R.days)if(d>=f&&d<=t)for(const ad in R.days[d]){const[c,n]=R.days[d][ad],k=kind(R.ads[ad]?.[2]||''),g=o.k[k]??={s:0,n:0};o.s+=c;g.s+=c;g.n+=n}return o};
+  const sum=(x,y)=>{const o={s:0,k:{}},f=iso(x),t=iso(y);for(const d in R.days)if(d>=f&&d<=t)for(const ad in R.days[d]){const[c,n]=R.days[d][ad],A=R.ads[ad]||[],T=R.sets?.[A[1]]||[],k=HIRE.test([A[0],T[0],R.camps?.[T[1]]].join(' '))?'applicants':kind(A[2]||''),g=o.k[k]??={s:0,n:0};o.s+=c;g.s+=c;g.n+=n}return o};
   const a=sum(A,a1),b=sum(B,b1),all=whole?null:sum(B,b2),z={s:0,n:0},K=[...new Set([...Object.keys(a.k),...Object.keys(b.k)])],w=k=>(a.k[k]||z).s+(b.k[k]||z).s,big=K.filter(k=>(a.k[k]||z).s>=a.s*.1&&a.s>0||(b.k[k]||z).s>=b.s*.1&&b.s>0).sort((x,y)=>LEAD.has(y)-LEAD.has(x)||w(y)-w(x)),name=(m,x,full)=>full?nm(m):`1 to ${x.getDate()} ${nm(m)}`;
   return{a,b,all,big,A:name(A,a1,whole),B:name(B,b1,whole),Bn:nm(B),An:nm(A),whole,days:a1.getDate(),k:big[0]}}
 function months(r){
@@ -519,7 +530,7 @@ function months(r){
 $('toa').onclick=()=>{af=cur().name;go('ads')};$('tof').onclick=()=>go('funds');$('tor').onclick=()=>go('res');
 /* what the client gets, in the words the agency already uses */
 function update(r){const R=res[r.id],m=R.m,e=day(R.to),a=dm(add(e,-6)),b=dm(e),c=cpr(m),w=cpr({n:m.wn,s:m.ws});
-  if(r.lang==='CN'){const k=m.k==='enquiries'?'咨询':m.k==='leads'?'客户资料':m.k==='profile visits'||m.k==='page visits'?'主页访问':'互动';return`老板，${r.name} 广告 ${a} - ${b}：花了 RM${nf(m.s,2)}，${k} ${nf(m.n)} 个${c?`，平均每个 RM${nf(c,2)}`:''}。${w?`前一个星期 ${nf(m.wn)} 个，每个 RM${nf(w,2)}。`:''}`}
+  if(r.lang==='CN'){const k=m.k==='enquiries'?'咨询':m.k==='applicants'?'应征者':m.k==='leads'?'客户资料':m.k==='profile visits'||m.k==='page visits'?'主页访问':'互动';return`老板，${r.name} 广告 ${a} - ${b}：花了 RM${nf(m.s,2)}，${k} ${nf(m.n)} 个${c?`，平均每个 RM${nf(c,2)}`:''}。${w?`前一个星期 ${nf(m.wn)} 个，每个 RM${nf(w,2)}。`:''}`}
   return`Hi boss, ${r.name} ads ${a} - ${b}: spent RM${nf(m.s,2)}, got ${nf(m.n)} ${m.n===1?one(m.k):m.k}${c?`, abt RM${nf(c,2)} each`:''}.${w?` Week before ${nf(m.wn)}, RM${nf(w,2)} each.`:''}`}
 /* everything to do today, as plain text for the team chat */
 function todo(){const L=[],put=(t,a)=>{if(a.length)L.push('',t,...a)},R=S.rows,A=allAds(),ln=x=>`${x.r.name}, "${tidy(x.a.n)}": ${x.j.why}`;
@@ -637,11 +648,11 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
 <div><dt>Stable, On target, Improving</dt><dd>No action needed.</dd></div>
 <div><dt>Stopped</dt><dd>No spend for more than a week.</dd></div></dl>
 <h3 id="g-ads">Creative: which ads to change?</h3><p>Compares each ad with the client's target, or with the other ads in the same account.</p>
-<dl><div><dt class="h">Cut</dt><dd>Costs far more per result than the others.</dd></div>
-<div><dt class="h">Refresh</dt><dd>Creative fatigue. People have seen it too often, so prepare a new creative.</dd></div>
-<div><dt>Scale</dt><dd>Cheaper results than the others. Consider more budget.</dd></div>
+<dl><div><dt class="h">Cut</dt><dd>Costs far more per result than the others. Hiring ads are compared only with other hiring ads.</dd></div>
+<div><dt class="h">Refresh</dt><dd>Creative fatigue. People have seen it too often, so prepare a new creative. Also shown when the only ad running gets expensive.</dd></div>
+<div><dt>Scale</dt><dd>Cheaper results than the others. Consider more budget.</dd></div><div><dt>Hold</dt><dd>A good ad, but the account is low on credit or over its monthly budget. Sort that out before adding budget.</dd></div>
 <div><dt>Keep</dt><dd>Doing its job.</dd></div>
-<div><dt>Testing</dt><dd>Under 3 days old. Leave it running.</dd></div>
+<div><dt>Testing</dt><dd>Too new to judge. An ad is never marked Cut in its first 5 days.</dd></div>
 <div><dt>Watch</dt><dd>Fewer than 10 results, too few to judge.</dd></div>
 <div><dt>Starved</dt><dd>Meta gives the budget to other ads, so this one has hardly run.</dd></div></dl>
 <h3>Reports: the text you send to a client</h3><p>Tap Reports, pick the client and the dates, then choose one block for each campaign, ad set or ad. Untick what the client does not need, then tap Copy report. You can edit the text first. It has about the last 2 months, up to yesterday.</p><p>The Schedule at the top lists every client that already has a report day. Check it before you set a new one. Each client can only have one.</p><p>Set a Report day to be reminded. On that day the client shows as due for the whole team until someone copies the report or marks it as sent. Add phone reminder puts it in your own Google Calendar.</p>
