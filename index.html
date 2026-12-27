@@ -15,9 +15,14 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 .m{font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .w{padding-inline:max(16px,2.2vw)}h1,h2,h3,p{margin:0;font-weight:500}.s{color:var(--soft);font-size:13.5px}.h{color:var(--hott)}
+.tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px 0 7px;border:1px solid var(--line);border-radius:4px;font:500 12.5px/1 "Geist Mono",ui-monospace,Menlo,monospace;letter-spacing:-.02em;text-transform:lowercase;color:var(--soft);white-space:nowrap;vertical-align:middle}
+.tag::before{content:'·';width:1ch;text-align:center}.tag[data-a=Keep]::before{content:'✓'}.tag[data-a=Watch]::before{content:'?'}.tag[data-a=Testing]::before{content:'~'}.tag[data-a=Starved]::before{content:'↓'}
+.tag:is([data-a=Cut],[data-a=Blocked]){background:var(--hot);border-color:var(--hot);color:#121315}.tag[data-a=Cut]::before{content:'×'}.tag[data-a=Blocked]::before{content:'!'}
+.tag[data-a=Refresh]{border-color:var(--hott);color:var(--hott)}.tag[data-a=Refresh]::before{content:'+'}
+.tag[data-a=Scale]{border-color:var(--ink);background:var(--ink);color:var(--bg)}.tag[data-a=Scale]::before{content:'↑'}.tag[data-a=Hold]{border-color:var(--soft);color:var(--ink)}.tag[data-a=Hold]::before{content:'='}
 button,.btn{font:inherit;font-size:14px;min-height:36px;padding:6px 13px;border:1px solid var(--line);border-radius:6px;background:var(--top);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 button:hover,.btn:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}.go:hover{opacity:.86}
-:focus-visible{outline:2px solid var(--hot);outline-offset:1px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:100%}
 kbd{font:13px "Geist Mono",ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--soft);background:var(--bg)}
 @media(pointer:coarse){button,.btn{min-height:44px}}
@@ -34,38 +39,39 @@ claude-header h1{font-size:15px;font-weight:600;margin-right:4px}#fresh{margin-r
 <claude-header><h1>Adfocus control tower</h1><span id="fresh" class="s" role="status">Reading your sheet</span><button id="open"><span class="lg">Jump to an account</span><span class="sm">Jump</span><kbd>/</kbd></button><button id="refresh"><i id="spin" aria-hidden="true">↻</i><span>Refresh</span><kbd aria-hidden="true">R</kbd></button></claude-header>
 
 <style>
-#lead{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px 48px;align-items:start;padding-block:22px 18px}
-#lead h2{font-size:clamp(24px,2.5vw,34px);line-height:1.12;letter-spacing:-.028em;text-wrap:balance}
-#kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 0}#kp.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 0}#kp div{border-left:1px solid var(--line);padding:2px 0 2px 14px}#kp b{display:block;font-size:clamp(20px,2.1vw,27px);line-height:1.2;font-weight:500}#kp .s{line-height:1.35;display:block}
-#sg{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}#sg li{border-bottom:1px solid var(--line)}#sg button{border:0;background:none;padding:5px 0;min-height:32px;width:100%;justify-content:flex-start;text-align:left;white-space:normal;line-height:1.35;gap:10px}#sg button:hover b{text-decoration:underline;text-underline-offset:3px}#sg b{font-weight:500}#sg .s{font-size:14px;color:var(--soft)}
-@media(max-width:860px){#lead{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){#kp{grid-template-columns:repeat(2,minmax(0,1fr))}#kp b{font-size:17px}#kp div{padding-left:9px}}
+#lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px 32px;align-items:start;padding-block:16px 12px}
+#say{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:start}#act{display:flex;flex-direction:column;align-items:stretch;gap:6px;max-width:230px}#act #tds:empty{display:none}
+#lead h2{font-size:clamp(21px,1.85vw,26px);line-height:1.12;letter-spacing:-.028em;text-wrap:balance}
+#kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 0}#kp.four{grid-template-columns:.9fr .8fr 1fr 1.1fr}#kp div{border-left:1px solid var(--line);padding:2px 12px 2px 14px}#kp b{display:block;font-size:clamp(19px,1.6vw,22px);line-height:1.2;font-weight:500}#kp .s{line-height:1.3;display:block;font-size:13px}
+#sg{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}#sg li{border-bottom:1px solid var(--line)}#sg button{border:0;background:none;padding:4px 0;min-height:30px;width:100%;justify-content:flex-start;text-align:left;white-space:normal;line-height:1.35;gap:10px}#sg button:hover b{text-decoration:underline;text-underline-offset:3px}#sg b{font-weight:500}#sg .s{font-size:14px;color:var(--soft)}
+@media(max-width:1100px){#lead{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){#say{grid-template-columns:minmax(0,1fr)}#act{flex-direction:row;flex-wrap:wrap;align-items:center;max-width:none}#kp,#kp.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0;order:3}}@media(pointer:coarse){#sg button,#hd button,.r .a{min-height:44px!important}.v-ads .r a{display:inline-block;padding-block:14px 11px;margin-block:-8px -7px;min-width:44px}}@media(max-width:480px){#kp b{font-size:17px}#kp div{padding-left:9px}}
 #off{padding-block:12vh}#off h2{font-size:26px;margin-bottom:8px}#off p{max-width:60ch;margin-bottom:16px}
 </style>
 <section id="off" class="w"><h2 id="offT">Reading the Fund Runway tab</h2><p id="offS" class="s">This takes a few seconds.</p><button id="demo" hidden>Look around with made-up accounts</button></section>
 <main id="main" hidden>
-<section id="lead" class="w"><div><h2 id="find"></h2><ul id="sg" aria-label="Signals"></ul><button id="td" style="margin-top:10px">Copy today's list</button><span id="tds" class="s" role="status" style="margin-left:10px"></span><button id="rep-top" hidden></button></div><div id="kp"></div></section>
+<section id="lead" class="w"><h2 id="find"></h2><div id="kp"></div><div id="say"><ul id="sg" aria-label="Needs attention, one line for each client"></ul><div id="act"><button id="td">Copy today's list</button><span id="tds" class="s" role="status" style="margin-left:10px"></span><button id="rep-top" hidden></button></div></div></section>
 
 <style>
 #vw{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-block:0 12px}#vw [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#vs{margin-left:auto}
 #bd{border-block:1px solid var(--line);background:var(--top);container-type:inline-size}
 .g{display:grid;grid-template-columns:172px minmax(0,1fr) 62px 72px 88px 82px 116px 98px;align-items:center;column-gap:14px;padding-inline:max(16px,2.2vw)}
 .g>.n{text-align:right;font-size:13.5px;white-space:nowrap}.g>.as{color:var(--soft);font-size:13px}.g>.as.h{color:var(--hott)}.r{scroll-margin-block:44px 12px}
-#pfr{padding-block:16px 4px;align-items:start}.hs{padding-right:40px}#pf{width:calc(100% + 50px);margin-left:-50px;height:176px;display:block;touch-action:pan-y;cursor:crosshair}
-#rd{grid-column:3/-1;padding-left:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;align-content:start}#rd b{font-size:19px;font-weight:500;display:block;line-height:1.25}#rd .s{display:block;line-height:1.35}
+#pfr{padding-block:10px 2px;align-items:start}.hs{padding-right:40px}#pf{width:calc(100% + 50px);margin-left:-50px;height:118px;display:block;touch-action:pan-y;cursor:crosshair}
+#rd{grid-column:3/-1;padding-left:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;align-content:start}#rd b{font-size:17px;font-weight:500;display:block;line-height:1.25}#rd .s{display:block;line-height:1.35}
 #hd{border-block:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:3}#hd button{border:0;background:none;padding:0;min-height:34px;font-size:13px;color:var(--soft);justify-content:flex-end;width:100%;white-space:normal;text-align:right;line-height:1.2}#hd>:first-child button{justify-content:flex-start;text-align:left}#hd [aria-pressed=true]{color:var(--ink)}
-.r{border-bottom:1px solid var(--line);min-height:40px;cursor:pointer}.r:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}.r.on{background:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:inset 2px 0 var(--hot)}
+.r{border-bottom:1px solid var(--line);min-height:40px;cursor:pointer}.r:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}.r.on{background:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:inset 2px 0 var(--ink)}
 .r .a{border:0;background:none;padding:0;min-height:38px;justify-content:flex-start;font-size:14.5px;font-weight:500;width:100%;gap:9px}.r .a span:last-child{overflow:hidden;text-overflow:ellipsis}
 .k{width:8px;height:8px;border-radius:50%;flex:none;border:1.5px solid var(--soft)}.k.z{background:var(--hot);border-color:var(--hot)}.k.l{border-color:var(--hot)}.k.o{background:var(--soft)}
 .r canvas{width:100%;height:32px;display:block;touch-action:pan-y;cursor:crosshair}
 #flt{display:flex;flex-wrap:wrap;gap:6px;padding-block:12px}#flt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#flt .s{margin-left:auto;align-self:center}
 #bd:not(.v-funds) #pfr{display:none}
-.v-res .g{grid-template-columns:172px 200px minmax(0,1fr) 134px 60px 84px 60px 58px 58px 104px}.v-ads .g{grid-template-columns:minmax(0,1fr) 52px 76px 66px 84px 74px 62px 58px 76px}
+.v-res .g{grid-template-columns:172px 200px minmax(0,1fr) 134px 60px 84px 60px 58px 58px 104px}.v-ads .g{grid-template-columns:minmax(0,1fr) 52px 76px 66px 84px 74px 62px 58px 92px}
 .v-ads{display:flex;flex-direction:column}.v-ads #flt{order:-1}.v-res #flt{padding-block:14px}.wy{font-size:13.5px;color:var(--soft);line-height:1.35;padding-block:6px}.v-ads .r{cursor:default;padding-block:7px}.v-ads .r a{color:inherit;font-weight:500;font-size:14.5px;text-decoration:none}.v-ads .r a:hover{text-decoration:underline;text-underline-offset:3px}.v-ads .wy{padding:1px 0 0}.v-ads .r .act{font:500 13.5px Geist,sans-serif}#none{padding:26px max(16px,2.2vw);max-width:74ch}
-@container(max-width:1060px){.v-res .g{grid-template-columns:150px 130px minmax(0,1fr) 134px 84px 60px 104px}.v-ads .g{grid-template-columns:minmax(0,1fr) 72px 60px 80px 70px 76px}.c7{display:none}}
+@container(max-width:1060px){.v-res .g{grid-template-columns:150px 130px minmax(0,1fr) 134px 84px 60px 104px}.v-ads .g{grid-template-columns:minmax(0,1fr) 72px 60px 80px 70px 92px}.c7{display:none}}
 @container(max-width:960px){.v-res .g{grid-template-columns:150px minmax(0,1fr) 134px 78px 58px 100px}.v-res .wy{grid-column:1/-1;order:9;padding:0 0 9px 17px}.v-res #hd .wy{display:none}.v-res .r{padding-top:3px}}
-@container(max-width:600px){.wd{display:none}.r .a span:last-child{white-space:normal;overflow:visible;text-align:left;line-height:1.2}.v-res .g{grid-template-columns:minmax(0,1fr) 46px 70px 86px}.v-res :is(.st,.c8){display:none}.v-ads .g{grid-template-columns:minmax(0,1fr) 72px 70px}.v-ads .c8{display:none}}
+@container(max-width:600px){.wd{display:none}.r .a span:last-child{white-space:normal;overflow:visible;text-align:left;line-height:1.2}.v-res .g{grid-template-columns:minmax(0,1fr) 46px 70px 86px}.v-res :is(.st,.c8){display:none}.v-ads .g{grid-template-columns:minmax(0,1fr) 68px 90px}.v-ads .c8{display:none}}
 @container(max-width:1060px){#rd{grid-template-columns:minmax(0,1fr);gap:7px}#rd b{font-size:16px}.g{grid-template-columns:150px minmax(0,1fr) 58px 74px 98px}.c5,.c6{display:none}.c4{display:none}}
-@container(max-width:600px){.g{grid-template-columns:minmax(0,1fr) 54px 62px 94px;column-gap:8px}.st{grid-column:1/-1;order:9;padding-bottom:7px}#pfr{display:block}#rd{padding:4px 0 12px;grid-template-columns:1fr 1fr;gap:8px 14px}#pf{height:150px;width:100%;margin:0}.hs{display:none}}
+@container(max-width:600px){.g{grid-template-columns:minmax(0,1fr) 54px 62px 94px;column-gap:8px}.st{grid-column:1/-1;order:9;padding-bottom:7px}#pfr{display:block}#rd{padding:4px 0 12px;grid-template-columns:1fr 1fr;gap:8px 14px}#pf{height:112px;width:100%;margin:0}.hs{display:none}}
 </style>
 <div id="vw" class="w"><div class="row" role="group" aria-label="View"><button data-v="funds" aria-pressed="true" data-n="Funds"><kbd aria-hidden="true">1</kbd>Funds<em></em></button><button data-v="res" aria-pressed="false" data-n="Results"><kbd aria-hidden="true">2</kbd>Results<em></em></button><button data-v="ads" aria-pressed="false" data-n="Creative"><kbd aria-hidden="true">3</kbd>Creative<em></em></button></div><button id="one" hidden></button><span id="vs" class="s" role="status"></span><button id="lr">Load results from Meta</button><button id="rep-b" aria-haspopup="dialog"><kbd>P</kbd><span>Reports</span><em id="rep-n"></em></button><button id="gb" aria-haspopup="dialog" aria-label="Guide"><kbd>?</kbd><span>Guide</span></button></div>
 <section id="bd" class="v-funds" aria-label="Accounts">
@@ -85,7 +91,7 @@ claude-header h1{font-size:15px;font-weight:600;margin-right:4px}#fresh{margin-r
 #mth{margin:0 0 22px;max-width:max(min(100%,600px),calc((100% - 40px)*.5556))}#mth-s{line-height:1.5;max-width:66ch;margin:0 0 8px}#mth-t td:first-child{font-family:Geist,sans-serif;letter-spacing:0;font-size:14px}#mth-t td{white-space:nowrap}#mth-t td:first-child{white-space:normal}
 @media(max-width:820px){#pg{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){#at .p,#mth-t .p{display:none}#perf :is(th,td){padding-left:8px}}
 @media(max-width:820px){#dt{grid-template-columns:minmax(0,1fr)}}
-#one{border-color:var(--hot);min-height:32px;padding-block:3px;gap:10px}#one b{font-weight:500}.one1 :is(#td,#rep-top){display:none}@media(max-width:640px){#one{order:-2;flex:0 1 100%;justify-content:space-between;min-height:40px;margin-bottom:8px}}
+#one{border-color:var(--soft);min-height:32px;padding-block:3px;gap:10px}#one b{font-weight:500}.one1 :is(#td,#rep-top){display:none}@media(max-width:640px){#one{order:-2;flex:0 1 100%;justify-content:space-between;min-height:40px;margin-bottom:8px}}
 #ft{display:flex;flex-wrap:wrap;gap:6px 18px;padding-block:16px 40px}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--top);color:var(--ink);padding:0;width:min(640px,calc(100vw - 24px));margin-top:12vh;box-shadow:0 24px 70px #0006}dialog::backdrop{background:#0007}
 #q{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:15px 16px;outline:0}#ls{max-height:46vh;overflow:auto;padding:6px}#ls button{width:100%;justify-content:space-between;border:0;background:none;min-height:38px;white-space:normal;text-align:left}#ls [aria-selected=true]{background:color-mix(in srgb,var(--ink) 9%,transparent)}#an{padding:14px 16px;white-space:pre-wrap;border-top:1px solid var(--line);max-height:44vh;overflow:auto;line-height:1.6}
@@ -95,7 +101,7 @@ dialog{border:1px solid var(--line);border-radius:10px;background:var(--top);col
 #kb{display:none}
 @media(max-width:640px){#open{display:none}#main{padding-bottom:66px}.r{scroll-margin-bottom:84px!important}
 #kb{position:fixed;inset:auto 0 0;z-index:50;display:flex;gap:6px;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:var(--top);border-top:1px solid var(--line)}
-#kb button{font:14px "Geist Mono",ui-monospace,monospace;min-height:42px;padding:0;min-width:42px;border-bottom-width:3px;background:var(--bg);touch-action:manipulation}#kb button:active{border-bottom-width:1px;transform:translateY(2px)}
+#kb button{font:14px "Geist Mono",ui-monospace,monospace;min-height:44px;padding:0;min-width:44px;border-bottom-width:3px;background:var(--bg);touch-action:manipulation}#kb button:active{border-bottom-width:1px;transform:translateY(2px)}
 #kb #kc{flex:1;min-width:0;justify-content:flex-start;gap:9px;padding:0 12px;color:var(--soft)}#kc b{font-weight:500;color:var(--hott)}#kt{overflow:hidden;text-overflow:ellipsis}#kc i{width:7px;height:16px;margin-left:-5px;background:var(--hot);animation:kb 1.1s steps(1) infinite}
 #main:has(.v-ads) #kb .mv{display:none}#q,#ls button{font-family:"Geist Mono",ui-monospace,monospace;letter-spacing:-.02em}#q{font-size:16px}#ls button{font-size:13.5px;min-height:44px}}
 @keyframes kb{50%{opacity:0}}@media(prefers-reduced-motion:reduce){#kc i{animation:none}}
@@ -264,7 +270,8 @@ function signals(){
     if(k.length)o.push([r,1e5+k[0][0].now.s,'',k.length===1?`has an ad to cut, "${tidy(k[0][0].n)}" at ${RM(cpr(k[0][0].now)||k[0][0].now.s,2)}${k[0][0].now.n?' each':' with no results'}`:`has ${k.length} ads to cut`,'ads'])}
   return o.sort((x,y)=>y[1]-x[1])}
 function lead(){TEAM.counts?.(TEAM.last={funds:mine().filter(r=>rank(r)<3).length,res:mine().filter(r=>verdict(r)?.hot).length,ads:allAds().filter(x=>['Blocked','Cut','Refresh'].includes(x.j.a)).length});
-  const sg=signals().filter(x=>!only||x[0].id===only).slice(0,Object.keys(res).length?6:4);$('sg').hidden=!sg.length;$('sg').replaceChildren(...sg.map(([r,,,t,to])=>{const b=el('button','',el('span','',el('b','',r.name),el('span','s',' '+t)));b.onclick=()=>{if(to==='ads'){af=r.name;return go('ads')}if(to!==(view==='res'?'res':undefined))go(to||'funds');if(view==='funds'&&!FL[filter][1](r)){filter='all';filters();table();paint()}pick(r.id,true)};return el('li','',b)}));
+  /* one line for each client, its most urgent signal first */
+  const by=new Map;for(const x of signals())if(!only||x[0].id===only){const y=by.get(x[0].id);if(y)y[3]+=(/[.?]$/.test(y[3])?' Also ':'. Also ')+x[3];else by.set(x[0].id,[...x])}const sg=[...by.values()].slice(0,Object.keys(res).length?5:4);$('sg').hidden=!sg.length;$('sg').replaceChildren(...sg.map(([r,,,t,to])=>{const b=el('button','',el('span','',el('b','',r.name),el('span','s',' '+t)));b.onclick=()=>{if(to==='ads'){af=r.name;return go('ads')}if(to!==(view==='res'?'res':undefined))go(to||'funds');if(view==='funds'&&!FL[filter][1](r)){filter='all';filters();table();paint()}pick(r.id,true)};return el('li','',b)}));
   const N=t=>S.rows.filter(r=>health(r)===t).length,z=S.rows.filter(r=>rank(r)<2),nx=S.rows.filter(r=>pre(r)&&!idle(r)&&base(r)>=1).sort((a,b)=>base(a)-base(b))[0],lossy=z.reduce((t,r)=>t+r.u,0),late=gap(today(),S.date)-1;
   let tot=0,av=0;for(const r of S.rows)if(!r.un){tot+=spend(r,0);for(let k=1;k<8;k++)av+=spend(r,-k)/7}
   $('find').textContent=(late>=2?`Spend data is ${late} days late, so check the daily sync first. `:'')+(z.length?`${W(z.length)} ${z.every(r=>r.code===1&&!r.un)?(z.length===1?'account is':'accounts are')+' out of credit':(z.length===1?'account has':'accounts have')+' stopped'}.`:'Every account can run.')+(S.odd?.length?` Check ${S.odd.map(([a,t])=>a+', '+t).join('; ')}.`:'')+(nx&&base(nx)<=AHEAD?` ${nx.name} is next, on ${dm(add(S.date,Math.floor(base(nx))))}.`:'');
@@ -457,6 +464,7 @@ function go(v){if(view!==v){view=v;try{localStorage.setItem('tower-view',v)}catc
 for(const b of $('vw').querySelectorAll('[data-v]'))b.onclick=()=>{if(b.dataset.v==='ads')af='all';go(b.dataset.v)};$('lr').onclick=()=>results(true);
 const RC=[['','sev','Account'],['st','','Results a day, 2 weeks'],['wy c0','','What changed'],['n','n','Results'],['n c7','dn','Change'],['n','c','Cost each'],['n c8','dc','Change'],['n c7','ctr','CTR'],['n c7','f','Freq.'],['n','sev','Status']],
   AC=[['','name','Ad'],['n c7','age','Day'],['n c8','s','Spend, 7d'],['n c8','n','Results'],['n','c','Cost each'],['n c8','x','Against'],['n c7','ctr','CTR'],['n c7','f','Freq.'],['n','act','Action']];
+const tag=a=>{const t=el('span','tag',a);t.dataset.a=a;return t};
 function headV(){const C=view==='res'?RC:AC,cur=view==='res'?rs1:as1;$('hd').replaceChildren(...C.map(([c,k,t])=>{const d=el('div',c);if(!k){d.append(el('span','s',t));d.firstChild.style.fontSize='13px';return d}const b=el('button','',t);b.setAttribute('aria-pressed',cur===k);b.onclick=()=>{if(view==='res')rs1=k;else as1=k;head();table();paint()};d.append(b);return d}))}
 const rel=(a,b)=>b?a/b-1:null;
 const seenR=()=>{const g={sev:r=>verdict(r)?.q??9,n:r=>-(res[r.id]?.m.n??-1),dn:r=>rel(res[r.id]?.m.n,res[r.id]?.m.wn)??9,c:r=>-(cpr(res[r.id]?.m)??-1),dc:r=>-(verdict(r)?.d??-9),ctr:r=>res[r.id]?.m.c??99,f:r=>-(res[r.id]?.m.f??-1)}[rs1];return mine().filter(r=>res[r.id]||no[r.id]&&r.off<=30).sort((a,b)=>g(a)-g(b)||(res[b.id]?.m.s||0)-(res[a.id]?.m.s||0))};
@@ -476,7 +484,7 @@ function tableV(){
       g.dataset.id=r.id;g.onclick=()=>pick(r.id,sel===r.id?!open:true);return g}));if(sel&&!seenR().some(r=>r.id===sel)){sel=null;open=false}mark();return}
   const g0={act:x=>x.j.q,name:x=>0,age:x=>x.j.age??-1,s:x=>-x.a.now.s,n:x=>-x.a.now.n,c:x=>-(cpr(x.a.now)??-1),x:x=>-(x.j.x??-1),ctr:x=>x.a.now.c,f:x=>-x.a.now.f}[as1],A=allAds().filter(x=>af==='all'||x.j.a===af||x.r.name===af).sort((p,q)=>as1==='name'?tidy(p.a.n).localeCompare(tidy(q.a.n)):g0(p)-g0(q)||q.a.now.s-p.a.now.s);
   $('rows').replaceChildren(...A.map(({r,R,a,j})=>{const l=el('a','',tidy(a.n));l.href=`https://adsmanager.facebook.com/adsmanager/manage/ads?act=${encodeURIComponent(R.act||'')}&selected_ad_ids=${encodeURIComponent(a.id)}`;l.target='_blank';l.rel='noopener';l.title='Open in Ads Manager';
-    const g=el('div','g r',el('div','',l,el('div','wy',`${r.name}. ${j.why}`))),N=a.now,put=(cl,t,h)=>g.append(el('div','m n '+cl+(h?' h':''),t)),x=j.a==='Blocked';put('c7',j.age==null?'':j.age<100?String(j.age):Math.round(j.age/30)+' mo');put('c8',x?'':RM(N.s,N.s<5?2:0));put('c8',x?'':nf(N.n));put('',x?'':cpr(N)?RM(cpr(N),2):'none');put('c8',j.x==null?'':pct(j.x-1),j.x>=1.4&&j.q<3);put('c7',x?'':nf(N.c,2)+'%',j.ct<=-.2);put('c7',x?'':nf(N.f,1),N.f>=2.5);put('act',j.a,j.q<3);return g}))}
+    const g=el('div','g r',el('div','',l,el('div','wy',`${r.name}. ${j.why}`))),N=a.now,put=(cl,t,h)=>g.append(el('div','m n '+cl+(h?' h':''),t)),x=j.a==='Blocked';put('c7',j.age==null?'':j.age<100?String(j.age):Math.round(j.age/30)+' mo');put('c8',x?'':RM(N.s,N.s<5?2:0));put('c8',x?'':nf(N.n));put('',x?'':cpr(N)?RM(cpr(N),2):'none');put('c8',j.x==null?'':pct(j.x-1),j.x>=1.4&&j.q<3);put('c7',x?'':nf(N.c,2)+'%',j.ct<=-.2);put('c7',x?'':nf(N.f,1),N.f>=2.5);put('act',tag(j.a));return g}))}
 function dayBars(c,R){const o=ctx(c);if(!o)return;const{g,w,h}=o,W=Math.min(w,240),b=W/14,mx=Math.max(1,...R.D.map(x=>x[1]));R.D.forEach(([s,n],i)=>{const x=i*b+(i>6?3:0),y=n/mx*(h-6);g.fillStyle=n?(i>6?P.bar:P.fut):s>=2?P.hot:P.line;g.fillRect(x,h-2-Math.max(n?2:s>=2?3:1,y),Math.max(1,b-2.5),Math.max(n?2:s>=2?3:1,y))})}
 function result(r){const v=verdict(r);$('vd').hidden=!v;$('us').textContent='';$('cu').hidden=!v||!res[r.id].m.s;$('vd').textContent=v?`${v.t}. ${r.name} ${v.say}.${res[r.id].ended?' Its ad sets have reached their end date, so extend them to run again.':''}`:'';if(v&&view==='res')perf(r)}
 /* the account's main result as a chain: price of 1,000 views, share who click, share of clicks that become a result */
@@ -497,8 +505,8 @@ function perf(r){const R=res[r.id],tb=$('pkt').tBodies[0],ab=$('at').tBodies[0];
   $('cz').textContent=cause(R,verdict(r));
   const A=[...R.bad.map(x=>({n:x.n,id:x.id,b:x})),...R.ads.filter(x=>x.now.s>0||isOn(x)).sort((x,y)=>y.now.s-x.now.s)],top=A.slice(0,6);
   ab.replaceChildren(...top.map(x=>{const l=el('a','',tidy(x.n));l.href=`https://adsmanager.facebook.com/adsmanager/manage/ads?act=${encodeURIComponent(R.act||'')}&selected_ad_ids=${encodeURIComponent(x.id)}`;l.target='_blank';l.rel='noopener';l.title='Open in Ads Manager';
-    if(x.b)return el('tr','',el('td','',l,el('span','s',x.b.why[0].toUpperCase()+x.b.why.slice(1))),el('td','p',''),el('td','',''),el('td','',''),el('td','p',''),el('td','p',''),el('td','h','Blocked'));
-    const on=isOn(x),j=on?judge(x,R,r):{a:'Off',q:9,why:'Not running now'},N=x.now,c=cpr(N);return el('tr','',el('td','',l,el('span','s',j.why)),el('td','p',RM(N.s,2)),el('td','',nf(N.n)),el('td','',c?RM(c,2):'none'),el('td','p',nf(N.c,2)+'%'),el('td','p',nf(N.f,1)),el('td',j.q<3?'h':'',j.a))}));
+    if(x.b)return el('tr','',el('td','',l,el('span','s',x.b.why[0].toUpperCase()+x.b.why.slice(1))),el('td','p',''),el('td','',''),el('td','',''),el('td','p',''),el('td','p',''),el('td','',tag('Blocked')));
+    const on=isOn(x),j=on?judge(x,R,r):{a:'Off',q:9,why:'Not running now'},N=x.now,c=cpr(N);return el('tr','',el('td','',l,el('span','s',j.why)),el('td','p',RM(N.s,2)),el('td','',nf(N.n)),el('td','',c?RM(c,2):'none'),el('td','p',nf(N.c,2)+'%'),el('td','p',nf(N.f,1)),el('td','',tag(j.a)))}));
   months(r);$('aw').hidden=!top.length;$('toa').textContent=A.length>6?`See all ${A.length} ads in Creative`:'Open in Creative'}
 /* this month against the same days last month, from the daily numbers the client reports use */
 const mths={};
@@ -581,7 +589,7 @@ function pal(){const e=el('i');document.body.append(e);for(const k of['ink','bg'
 function ctx(c){const w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w)return null;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);const p=g.createPattern(hatch,'repeat');p.setTransform(new DOMMatrix().scale(1/d));return{g,w,h,p}}
 const paint=()=>{raf||=requestAnimationFrame(()=>{raf=0;if(!S.date||$('main').hidden)return;all();strips.forEach(x=>x.f?x.f():strip(x));read()})};
 const span=()=>back+AHEAD,xOf=(k,w)=>(k+back-1)*w/span();
-function cross(g,w,h,G=0){const n=G+xOf(1,w-G);g.fillStyle=P.ink;g.fillRect(Math.round(n)-.5,0,1,h);if(hk!=null){g.fillStyle=P.hot;g.fillRect(Math.round(G+xOf(hk+.5,w-G))-.75,0,1.5,h)}}
+function cross(g,w,h,G=0){const n=G+xOf(1,w-G);g.fillStyle=P.ink;g.fillRect(Math.round(n)-.5,0,1,h);if(hk!=null){g.fillStyle=P.soft;g.fillRect(Math.round(G+xOf(hk+.5,w-G))-.75,0,1.5,h)}}
 function strip({r,c,yc}){
   const o=ctx(c);if(!o)return;const{g,w,h,p}=o,cw=w/span(),H=h-5,bw=Math.max(1.2,cw-1.4),mx=Math.max(r.u,...days(r,1-back,0))*1.04,Y=v=>Math.max(1.5,v/mx*H),lh=Y(r.u),fh=Y(pace(r));
   for(let k=1-back;k<=AHEAD;k++){const x=xOf(k,w);
@@ -648,13 +656,13 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
 <div><dt>Stable, On target, Improving</dt><dd>No action needed.</dd></div>
 <div><dt>Stopped</dt><dd>No spend for more than a week.</dd></div></dl>
 <h3 id="g-ads">Creative: which ads to change?</h3><p>Compares each ad with the client's target, or with the other ads in the same account.</p>
-<dl><div><dt class="h">Cut</dt><dd>Costs far more per result than the others. Hiring ads are compared only with other hiring ads.</dd></div>
-<div><dt class="h">Refresh</dt><dd>Creative fatigue. People have seen it too often, so prepare a new creative. Also shown when the only ad running gets expensive.</dd></div>
-<div><dt>Scale</dt><dd>Cheaper results than the others. Consider more budget.</dd></div><div><dt>Hold</dt><dd>A good ad, but the account is low on credit or over its monthly budget. Sort that out before adding budget.</dd></div>
-<div><dt>Keep</dt><dd>Doing its job.</dd></div>
-<div><dt>Testing</dt><dd>Too new to judge. An ad is never marked Cut in its first 5 days.</dd></div>
-<div><dt>Watch</dt><dd>Fewer than 10 results, too few to judge.</dd></div>
-<div><dt>Starved</dt><dd>Meta gives the budget to other ads, so this one has hardly run.</dd></div></dl>
+<dl><div><dt><span class="tag" data-a="Cut">Cut</span></dt><dd>Costs far more per result than the others. Hiring ads are compared only with other hiring ads.</dd></div>
+<div><dt><span class="tag" data-a="Refresh">Refresh</span></dt><dd>Creative fatigue. People have seen it too often, so prepare a new creative. Also shown when the only ad running gets expensive.</dd></div>
+<div><dt><span class="tag" data-a="Scale">Scale</span></dt><dd>Cheaper results than the others. Consider more budget.</dd></div><div><dt><span class="tag" data-a="Hold">Hold</span></dt><dd>A good ad, but the account is low on credit or over its monthly budget. Sort that out before adding budget.</dd></div>
+<div><dt><span class="tag" data-a="Keep">Keep</span></dt><dd>Doing its job.</dd></div>
+<div><dt><span class="tag" data-a="Testing">Testing</span></dt><dd>Too new to judge. An ad is never marked Cut in its first 5 days.</dd></div>
+<div><dt><span class="tag" data-a="Watch">Watch</span></dt><dd>Fewer than 10 results, too few to judge.</dd></div>
+<div><dt><span class="tag" data-a="Starved">Starved</span></dt><dd>Meta gives the budget to other ads, so this one has hardly run.</dd></div></dl>
 <h3>Reports: the text you send to a client</h3><p>Tap Reports, pick the client and the dates, then choose one block for each campaign, ad set or ad. Untick what the client does not need, then tap Copy report. You can edit the text first. It has about the last 2 months, up to yesterday.</p><p>The Schedule at the top lists every client that already has a report day. Check it before you set a new one. Each client can only have one.</p><p>Set a Report day to be reminded. On that day the client shows as due for the whole team until someone copies the report or marks it as sent. Add phone reminder puts it in your own Google Calendar.</p>
 <h3>Good to know</h3>
 <ul><li>This page only reads from Meta. Make every change in Ads Manager, and check there before you cut or scale.</li><li>Monthly budget, target cost and Mark as on it are shared. A change shows for the whole team.</li><li>To see one client only, tap <kbd>/</kbd> and pick the name. Funds, Results and Creative then show just that client until you tap Show all.</li><li>Shortcuts: <kbd>/</kbd> picks a client or runs a command, <kbd>Esc</kbd> shows all clients again, <kbd>J</kbd> and <kbd>K</kbd> move down and up the list, <kbd>↵</kbd> opens or closes an account. <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch views, <kbd>R</kbd> refreshes, <kbd>P</kbd> opens Reports and <kbd>?</kbd> opens this guide. On a phone, use <kbd>/</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>↵</kbd> in the bottom bar.</li><li>Keep the link and the PIN inside the team.</li></ul>
@@ -766,14 +774,14 @@ $('x').onclick=()=>D.close();D.onclick=e=>{if(e.target===D)D.close()};D.addEvent
 /* editor tabs for the views, keyboard keys for the actions */
 #vw{gap:0 8px;padding-block:0;align-items:center}#vw>.row{display:flex;gap:0;align-self:stretch}
 #vw [data-v]{font:14px "Geist Mono",ui-monospace,monospace;letter-spacing:-.02em;text-transform:lowercase;min-height:46px;padding:0 16px;gap:9px;border:1px solid transparent;border-bottom:0;border-radius:0;background:none;color:var(--soft);position:relative;margin-bottom:-1px}
-#vw [data-v]:hover{color:var(--ink)}#vw [data-v][aria-pressed=true]{background:var(--top);color:var(--ink);border-color:var(--line);box-shadow:inset 0 2px 0 var(--hot)}
+#vw [data-v]:hover{color:var(--ink)}#vw [data-v][aria-pressed=true]{background:var(--top);color:var(--ink);border-color:var(--line);box-shadow:inset 0 2px 0 var(--ink)}
 #vw [data-v] kbd{border:0;background:none;padding:0;font-size:12.5px}#vw [data-v] em{font-style:normal;color:var(--hott);font-size:13px}#vw [data-v] em:empty{display:none}
 #refresh,#gb,#rep-b,#open{font:13.5px "Geist Mono",ui-monospace,monospace;letter-spacing:-.02em;text-transform:lowercase;border-bottom-width:3px;background:var(--top);gap:9px}
-:is(#refresh,#gb,#rep-b,#open) kbd{border:0;background:none;padding:0;color:var(--hott);font-size:13px}:is(#refresh,#gb,#rep-b,#open):active:not(:disabled){border-bottom-width:1px;transform:translateY(2px)}
+:is(#refresh,#gb,#rep-b,#open) kbd{border:0;background:none;padding:0;color:var(--soft);font-size:13px}#open kbd{color:var(--hott)}:is(#refresh,#gb,#rep-b,#open):active:not(:disabled){border-bottom-width:1px;transform:translateY(2px)}
 #refresh:disabled{opacity:1;color:var(--soft)}#spin{display:inline-block;width:1ch;font-style:normal;text-align:center;color:var(--hott)}#rep-b{order:3}#gb{order:4}
 @media(pointer:coarse),(max-width:640px){#vw kbd,#refresh kbd{display:none}#gb kbd{display:inline!important}#gb span{display:none}}
-@media(max-width:640px){#vw{gap:0 5px;padding-inline:12px}#vw>.row{flex:1 1 auto}#vw [data-v]{flex:1 1 auto;padding:0 5px;gap:6px;font-size:13.5px;justify-content:center}#rep-b{padding-inline:9px;font-size:13px}#gb{min-width:38px;padding-inline:0}#vs{order:-1;flex-basis:100%;margin:0 0 6px;padding-left:4px}#rep-b,#gb{min-height:38px}}
-@media(max-width:374px){#vw{gap:0 4px;padding-inline:8px}#vw [data-v]{padding:0 3px;gap:4px;font-size:13px}#rep-b{padding-inline:6px}#gb{min-width:32px}#vs{padding-left:8px}}
+@media(max-width:640px){#vw{gap:0 5px;padding-inline:12px}#vw>.row{flex:1 1 auto}#vw [data-v]{flex:1 1 auto;padding:0 5px;gap:6px;font-size:13.5px;justify-content:center}#rep-b{padding-inline:9px;font-size:13px}#gb{min-width:38px;padding-inline:0}#vs{order:-1;flex-basis:100%;margin:0 0 6px;padding-left:4px}#rep-b,#gb{min-height:44px}#gb{min-width:44px}#vw{gap:0 4px!important;padding-inline:8px!important}#vw [data-v]{padding:0 3px!important;gap:4px!important;font-size:13px!important}#rep-b{padding-inline:7px!important}#vs{padding-left:8px!important}}@media(max-width:385px){#vw{gap:0 3px!important;padding-inline:6px!important}#vw [data-v]{padding:0 1px!important;gap:3px!important;font-size:12.5px!important;letter-spacing:-.045em}#rep-b{padding-inline:4px!important;font-size:12.5px!important}}
+@media(max-width:374px){#vw{gap:0 4px;padding-inline:8px}#vw [data-v]{padding:0 3px;gap:4px;font-size:13px}#rep-b{padding-inline:6px}#vs{padding-left:8px}}
 </style>
 <script>(()=>{const $=x=>document.getElementById(x),R=$('refresh'),s=$('spin'),still=matchMedia('(prefers-reduced-motion:reduce)');let t,n=0;
 /* the classic terminal spinner while the sheet is being read */
