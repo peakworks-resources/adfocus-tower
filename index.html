@@ -244,7 +244,7 @@ const FL={all:['All',()=>true],need:['At risk',r=>rank(r)<3],pre:['Prepaid',r=>p
 /* one client on its own in every view. Not remembered after a reload, so nobody opens the page and thinks one client is all there is */
 let only=null;const mine=()=>only?S.rows.filter(r=>r.id===only):S.rows;
 function focus1(id){only=id;$('main').classList.toggle('one1',!!id);const r=S.rows.find(x=>x.id===id);$('one').hidden=!r;if(r){$('one').replaceChildren(el('b','','Only '+r.name),el('span','s','show all'));sel=id;open=view!=='ads';af='all'}
-  $('pfn').textContent=r?r.name:'All accounts';show();if(open&&cur())detail();if(r)scrollTo({top:0})}
+  $('pfn').textContent=r?r.name:'All accounts';show();if(open&&cur())detail();if(r)toTop($('vw'))}
 $('one').onclick=()=>focus1(null);
 const seen=()=>only?mine():S.rows.filter(FL[filter][1]).sort(SORT[sort]);
 function show(){if(only&&!S.rows.some(r=>r.id===only))return focus1(null);$('off').hidden=true;$('main').hidden=false;views();if(['un','ask'].includes(filter)&&!S.rows.some(FL[filter][1]))filter='all';lead();head();table();filters();paint()}
@@ -271,7 +271,7 @@ function signals(){
   return o.sort((x,y)=>y[1]-x[1])}
 function lead(){TEAM.counts?.(TEAM.last={funds:mine().filter(r=>rank(r)<3).length,res:mine().filter(r=>verdict(r)?.hot).length,ads:allAds().filter(x=>['Blocked','Cut','Refresh'].includes(x.j.a)).length});
   /* one line for each client, its most urgent signal first */
-  const by=new Map;for(const x of signals())if(!only||x[0].id===only){const y=by.get(x[0].id);if(y)y[3]+=(/[.?]$/.test(y[3])?' Also ':'. Also ')+x[3];else by.set(x[0].id,[...x])}const sg=[...by.values()].slice(0,Object.keys(res).length?5:4);$('sg').hidden=!sg.length;$('sg').replaceChildren(...sg.map(([r,,,t,to])=>{const b=el('button','',el('span','',el('b','',r.name),el('span','s',' '+t)));b.onclick=()=>{if(to==='ads'){af=r.name;return go('ads')}if(to!==(view==='res'?'res':undefined))go(to||'funds');if(view==='funds'&&!FL[filter][1](r)){filter='all';filters();table();paint()}pick(r.id,true)};return el('li','',b)}));
+  const by=new Map;for(const x of signals())if(!only||x[0].id===only){const y=by.get(x[0].id);if(y)y[3]+=(/[.?]$/.test(y[3])?' Also ':'. Also ')+x[3];else by.set(x[0].id,[...x])}const sg=[...by.values()].slice(0,Object.keys(res).length?5:4);$('sg').hidden=!sg.length;$('sg').replaceChildren(...sg.map(([r,,,t,to])=>{const b=el('button','',el('span','',el('b','',r.name),el('span','s',' '+t)));b.onclick=()=>{if(to==='ads'){af=r.name;go('ads');return toTop($('vw'))}if(view!==(to||'funds'))go(to||'funds');if(view==='funds'&&!FL[filter][1](r)){filter='all';filters();table();paint()}pick(r.id,true)};return el('li','',b)}));
   const N=t=>S.rows.filter(r=>health(r)===t).length,z=S.rows.filter(r=>rank(r)<2),nx=S.rows.filter(r=>pre(r)&&!idle(r)&&base(r)>=1).sort((a,b)=>base(a)-base(b))[0],lossy=z.reduce((t,r)=>t+r.u,0),late=gap(today(),S.date)-1;
   let tot=0,av=0;for(const r of S.rows)if(!r.un){tot+=spend(r,0);for(let k=1;k<8;k++)av+=spend(r,-k)/7}
   $('find').textContent=(late>=2?`Spend data is ${late} days late, so check the daily sync first. `:'')+(z.length?`${W(z.length)} ${z.every(r=>r.code===1&&!r.un)?(z.length===1?'account is':'accounts are')+' out of credit':(z.length===1?'account has':'accounts have')+' stopped'}.`:'Every account can run.')+(S.odd?.length?` Check ${S.odd.map(([a,t])=>a+', '+t).join('; ')}.`:'')+(nx&&base(nx)<=AHEAD?` ${nx.name} is next, on ${dm(add(S.date,Math.floor(base(nx))))}.`:'');
@@ -294,7 +294,10 @@ function table(){if(view!=='funds'){tableV();if(only&&!$('rows').children.length
   if(sel&&!rs.some(r=>r.id===sel)){sel=null;open=false}mark()}
 function mark(){if(view==='ads'){$('dt').hidden=true;return}for(const g of $('rows').children){if(g===$('dt'))continue;const on=g.dataset.id===sel;g.classList.toggle('on',on);g.querySelector('.a').setAttribute('aria-expanded',on&&open);if(on&&open){g.after($('dt'));$('dt').hidden=false}}if(!open||!sel){$('dt').hidden=true}}
 const cur=()=>S.rows.find(r=>r.id===sel);
-function pick(id,o=open){sel=id;open=o;mark();if(open)detail();[...$('rows').children].find(g=>g.dataset?.id===id)?.scrollIntoView({block:'nearest'})}
+function pick(id,o=open){const f=document.activeElement?.closest?.('#rows .r .a');sel=id;open=o;mark();if(open)detail();align();if(f)rowOf(id)?.querySelector('.a').focus({preventScroll:true})}
+/* an opened account moves up to sit right under the column names, so its details show without scrolling */
+const rowOf=id=>[...$('rows').children].find(g=>g.dataset?.id===id),toTop=(e,h=0)=>scrollBy({top:e.getBoundingClientRect().top-h,behavior:'instant'});
+function align(){const g=rowOf(sel);if(!g)return;if(!open)return g.scrollIntoView({block:'nearest'});const h=$('hd');toTop(g,getComputedStyle(h).position==='sticky'?h.offsetHeight:0)}
 
 /* ---------- detail ---------- */
 function text(r){
@@ -460,7 +463,7 @@ async function results(force){
     busyR=false;show();if(fail)say(`${fail} ${fail===1?'account':'accounts'} did not answer, load again`)}catch(e){say(mErr(e))}busyR=false;b.disabled=false;b.textContent='Reload results'}
 /* ---------- the two views ---------- */
 function views(){if(window.TEAM)$('lr').hidden=true;$('bd').className='v-'+view;for(const b of $('vw').querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===view);const R=Object.values(res);if(!busyR){$('lr').textContent=R.some(x=>x.src!=='sheet')?'Reload results':R.length?'Read live from Meta':'Load results from Meta';$('vs').textContent=R.length?`Results read ${new Date(Math.max(...R.map(x=>x.at))).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true})}`:''}}
-function go(v){if(view!==v){view=v;try{localStorage.setItem('tower-view',v)}catch{}if(v==='ads'){open=false}else if(only){sel=only;open=true}hk=null}views();head();filters();table();paint();if(open&&cur()&&v!=='ads'){detail();[...$('rows').children].find(g=>g.dataset?.id===sel)?.scrollIntoView({block:'nearest'})}}
+function go(v){if(view!==v){view=v;try{localStorage.setItem('tower-view',v)}catch{}if(v==='ads'){open=false}else if(only){sel=only;open=true}hk=null}views();head();filters();table();paint();if(open&&cur()&&v!=='ads'){detail();only?toTop($('vw')):align()}}
 for(const b of $('vw').querySelectorAll('[data-v]'))b.onclick=()=>{if(b.dataset.v==='ads')af='all';go(b.dataset.v)};$('lr').onclick=()=>results(true);
 const RC=[['','sev','Account'],['st','','Results a day, 2 weeks'],['wy c0','','What changed'],['n','n','Results'],['n c7','dn','Change'],['n','c','Cost each'],['n c8','dc','Change'],['n c7','ctr','CTR'],['n c7','f','Freq.'],['n','sev','Status']],
   AC=[['','name','Ad'],['n c7','age','Day'],['n c8','s','Spend, 7d'],['n c8','n','Results'],['n','c','Cost each'],['n c8','x','Against'],['n c7','ctr','CTR'],['n c7','f','Freq.'],['n','act','Action']];
